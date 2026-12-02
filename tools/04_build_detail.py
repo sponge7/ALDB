@@ -148,6 +148,7 @@ def match_group(s, tp, best, by_en, by_ko):
     if len(c) > 1: c = {g for g in c if s['code'] in TYPE_CODE.get(tp[best[g]]['type'], ())} or c
     return c
 
+EQUIP = {}   # 사이트 id → (게임 함종 번호, 1~3번 슬롯에 장착 가능한 장비 종류). build_skills가 채움
 def build_skills(site):
     sk, ske, names, tp, kr, en = (fetch(n) for n in ['kr_skills.json', 'en_skills.json', 'kr_name_code.json', 'kr_template.json', 'kr_stats.json', 'en_stats.json'])
     icons, used, lack, total = Icons(), set(), [], 0
@@ -162,6 +163,7 @@ def build_skills(site):
         if s['code'] not in TYPE_CODE.get(t['type'], ()): odd.append((s['id'], s['code'], t['type'], t['group_type']))
         bs = [str(b) for b in t['buff_list_display'] if str(b) in sk]
         res[s['id']] = []
+        EQUIP[s['id']] = (t['type'], [t[f'equip_{k}'] for k in (1, 2, 3)])
         meta = s['en'].endswith('META')
         for b, ic in zip(bs, icons.find([ske.get(b, {}).get('name') for b in bs], meta)):
             k = {'name': clean(sk[b]['name'], names), 'type': sk[b]['type'], 'desc': clean(skill_text(sk[b]), names)}
@@ -227,17 +229,24 @@ def main():
     if os.path.exists(os.path.join(ROOT, 'tools', 'source', 'extra_ships.json')):   # 05_add_missing.py 결과
         ships += [{**x, 'generic': 1} for x in load('tools', 'source', 'extra_ships.json')]
     skills = build_skills(load('data', 'ships.json'))
+    p = os.path.join(ROOT, 'tools', 'source', 'new_gears.json')   # 07_new_gears.py 결과
+    new = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else []
     out = os.path.join(ROOT, 'data', 'ship'); os.makedirs(out, exist_ok=True)
     miss, types = set(), set()
     for s in ships:
         slots = []
-        for sl in s['slots']:
+        hull, kinds = EQUIP.get(idmap[s['id']], (0, []))
+        for n, sl in enumerate(s['slots']):
             items = []
             for i in sl['items']:
                 tip = (i.get('tip') or '').strip()
                 if tip and tip not in tips: miss.add(tip)
                 items.append({'rank': i['rank'], 'gear': i['gear'], 'name': gears[i['gear']]['Name'],
                               **({'ko': ko[i['gear']]} if i['gear'] in ko else {}), 'tip': tips.get(tip, tip)})
+            # ECTL 순위가 없는 신규 장비: 장착 가능한 슬롯에만 '신규'로
+            if n < len(kinds):
+                items += [{'rank': '신규', 'gear': x['id'], 'name': x['ko'], 'tip': x['get'] + ' 신규 장비. 추천 순위는 아직 없습니다.'}
+                          for x in new if x['kind'] in kinds[n] and hull in x['ships']]
             types.add(type_ko(sl['type']))
             slots.append({'type': type_ko(sl['type']), 'items': items})
         txt = json.dumps({**({'generic': 1} if s.get('generic') else {}), 'skills': skills.get(idmap[s['id']], []), 'slots': slots}, ensure_ascii=False, separators=(',', ':'))

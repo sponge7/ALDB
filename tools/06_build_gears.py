@@ -158,6 +158,8 @@ def main():
         out[g] = {'type': TYPE.get(v['Type'], v['Type']), 'nation': NATION.get(v['Nationality'], v['Nationality']), 'star': v['Stars'],
                   'stats': st, 'fx': fx, 'get': get}
 
+    p = os.path.join(d.ROOT, 'tools', 'source', 'new_gears.json')   # 07_new_gears.py 결과
+    if os.path.exists(p): out.update({x['id']: x['info'] for x in json.load(open(p, encoding='utf-8'))})
     txt = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
     open(os.path.join(d.ROOT, 'data', 'gears.js'), 'w', encoding='utf-8').write('window.GEARS=' + txt + ';')
     print(f'장비 {len(out)} · {len(txt.encode()) // 1024}KB · 스펙 없음 {sum(not x["stats"] for x in out.values())} · 효과 있음 {sum(bool(x["fx"]) for x in out.values())}')

@@ -17,10 +17,26 @@ d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d)
 ROOT, load = d.ROOT, d.load
 
 # 사이트에 아직 없던 진영
-NATION_NEW = {103:'칭송받는 자', 114:'던만추', 115:'데이트 어 라이브'}
+NATION_NEW = {12:'진영 미확인', 103:'칭송받는 자', 114:'던만추', 115:'데이트 어 라이브', 117:'니어 오토마타', 118:'2.5차원의 유혹'}
 RARITY = {6:'Ultra Rare', 5:'Super Rare', 4:'Elite', 3:'Rare', 2:'Normal'}
-# 영어 서버에 없는 콜라보 함선의 영문명 (ECTL 표기)
-EN_NAME = {1030001:'Kuon', 1030002:'Nekone', 1030003:'Rurutie', 1030004:'Uruuru', 1030005:'Saraana', 1030006:'Fumiruiru'}
+SLOT_KIND = {7:'Fighters', 8:'Torpedo Bombers', 9:'Dive Bombers', 13:'Submarine Torpedoes'}   # 게임의 장비 종류 번호 → ECTL 슬롯 이름
+RESEARCH = {6:'Decisive', 5:'Priority'}   # 연구함: 번호가 x99xx
+# 영문명 직접 지정: 콜라보(ECTL 표기), 게임 데이터의 english_name이 실제 표기와 다른 함선
+EN_NAME = {1030001:'Kuon', 1030002:'Nekone', 1030003:'Rurutie', 1030004:'Uruuru', 1030005:'Saraana', 1030006:'Fumiruiru',
+           30321:'Little Unzen', 30517:'Little Musashi', 31703:'I-14', 40114:'Z14', 40115:'Z15', 1180001:'Ririsa', 1180002:'Mikari'}
+def english(q):
+    """'HMS Tiger' → 'Tiger', 'Elbe.META' → 'Elbe META'"""
+    return re.sub(r'^(USS|HMS|IJN|KMS|FFNF|MNF|MOT|RN|SN) ', '', q['english_name'].strip()).replace('.META', ' META')
+
+def skin_icon(skin, path):
+    """ECTL에 없는 함선 아이콘: Fernando2603/AzurLane (스킨 번호 기준)"""
+    import io
+    from PIL import Image
+    try: data = urllib.request.urlopen(f'{d.FERNANDO}images/skin/{int(skin)}/icon.png', timeout=60).read()
+    except OSError: return False
+    if data[1:4] != b'PNG': return False
+    Image.open(io.BytesIO(data)).convert('RGBA').resize((116, 116), Image.LANCZOS).save(path, optimize=True)
+    return True
 
 def slug(x):
     x = unicodedata.normalize('NFKD', x.replace('・', ' ')).encode('ascii', 'ignore').decode().lower()
@@ -66,14 +82,15 @@ def main():
     icons, out, no_icon = ectl_icons(), [], []
     for g in sorted(set(best) - set(group.values())):
         i, t = best[g], tp[best[g]]
-        name = (en[i]['name'].strip() if i in en else '') or EN_NAME[g]
+        name = (en[i]['name'].strip() if i in en else '') or EN_NAME.get(g) or english(kr[i])
         code = next(iter(d.TYPE_CODE[t['type']]))
         e = ectl.get(d.norm_en(name))
         # 같은 함종 중 장착 조건이 같은 함선 (없으면 앞 3칸만 비교)
-        for n in (5, 3):
+        for n in (5, 3, 2, 1):
             same = [src[s['id']] for s in site if s['code'] == code and equip(tp[best[group[s['id']]]], n) == equip(t, n)]
             if same: break
         assert same, (g, name)
+        if n < 3: print('!! 슬롯이 비슷한 함선만 있음, 확인 필요:', kr[i]['name'], [t[f'equip_{k}'] for k in range(1, 4)])
         tmpl = templates.get(name.lower()) if e else None
         cand = [s for s in same if s['template'] == tmpl]
         if not cand:
@@ -85,6 +102,14 @@ def main():
             # 특정 함선 전용 장비는 뺌
             items = [x for x in sl['items'] if not re.match(r'(Special|Unique|Exclusive)\b.* for ', x['tip'] or '')]
             slots.append({'type': (e or {}).get(f'Eq{k+1}Type') or sl['type'], 'items': items})
+        if n < 3:   # 앞 3칸 구성이 같은 함선이 없음 → 칸마다 실제 장착 가능한 종류의 목록으로 바꿈
+            for k in range(3):
+                kinds = t[f'equip_{k+1}']
+                if set(kinds) == {10}: slots[k] = {'type':'Auxiliary Equipment', 'items': slots[3]['items']}; continue
+                names = [SLOT_KIND[x] for x in kinds]
+                lists = [next(sl['items'] for s in src.values() if s['code'] == code for sl in s['slots'][:3] if sl['type'] == x) for x in names]
+                slots[k] = {'type': '/'.join(names), 'items': sorted((x for l in lists for x in l), key=lambda x: x['rank'])}
+            print('   →', [(s['type'], len(s['items'])) for s in slots[:3]])
         # 증강: 여러 함선이 같이 쓰는 것만 (전용 증강 제외), 같은 함종에서 가장 흔한 목록
         augs = Counter(json.dumps([x for x in s['slots'][5]['items'] if used[x['gear']] > 1]) for s in src.values() if s['code'] == code)
         aug = json.loads(augs.most_common(1)[0][0])
@@ -96,14 +121,16 @@ def main():
         q = kr[i]
         out.append({'id': sid, 'ko': ' '.join(q['name'].split()), 'en': name, 'code': code,
                     'nation': NATION_NEW.get(q['nationality']) or nation[q['nationality']].most_common(1)[0][0],
-                    'rarity': RARITY[q['rarity']], 'ref': ref['id'], 'slots': slots})
+                    'rarity': (RESEARCH if str(g)[-4:-2] == '99' else RARITY)[q['rarity']], 'ref': ref['id'], 'slots': slots})
+        # 04에서 스킬을 찾을 때 다른 함선으로 잘못 이어지지 않는지 확인
+        assert d.match_group(out[-1], tp, best, by_en, by_ko) == {g}, (g, name, d.match_group(out[-1], tp, best, by_en, by_ko))
         p = os.path.join(ROOT, 'img', 'ships', sid + '.png')
         path = icons.get(d.norm_en(name))
         if path and not os.path.exists(p):
             data = urllib.request.urlopen('https://raw.githubusercontent.com/slaimuda/ectl/master/' + urllib.parse.quote(path), timeout=60).read()
             assert data[1:4] == b'PNG', path
             open(p, 'wb').write(data)
-        if not path: no_icon.append(out[-1]['ko']); placeholder(p, code)
+        if not path and not skin_icon(q['skin_id'], p): no_icon.append(out[-1]['ko']); placeholder(p, code)
 
     json.dump(out, open(os.path.join(HERE, 'source', 'extra_ships.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     for n, x in enumerate(out):

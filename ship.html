@@ -39,6 +39,7 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 .slot+.slot{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .slot h3{margin:0 0 2px;font-size:13px;color:var(--accent)}
 .rank{display:inline-block;min-width:18px;margin-right:6px;padding:0 4px;border-radius:5px;background:var(--line);font-size:11px;line-height:18px;text-align:center}
+.rank.new{background:#2c6e49}
 summary{padding:8px 0;font-size:13px;color:var(--sub);cursor:pointer}
 /* 스킬·추천 장비 패널: 제목 줄 전체를 누르면 접힘 */
 .fold>summary{display:flex;align-items:center;justify-content:space-between;margin:-16px;padding:16px;color:var(--text);list-style:none}
@@ -107,11 +108,13 @@ const skillHtml = k => `
 const SHOW = 3; // 슬롯마다 처음에 보여줄 장비 수
 const gearHtml = g => `
   <div class="row gear" role="button" tabindex="0" data-gear="${g.gear}"><img class="icon" loading="lazy" src="img/gears/${encodeURIComponent(g.gear)}.png" alt="">
-    <div><b><span class="rank">${g.rank}</span>${g.ko||g.name}</b>${g.ko?`<small>${g.name}</small>`:''}<p>${g.tip}</p></div></div>`;
+    <div><b><span class="rank${g.rank==='신규'?' new':''}">${g.rank}</span>${g.ko||g.name}</b>${g.ko?`<small>${g.name}</small>`:''}<p>${g.tip}</p></div></div>`;
 function slotHtml(sl){
-  const rest = sl.items.slice(SHOW);
-  return `<div class="slot"><h3>${sl.type}</h3>${sl.items.slice(0,SHOW).map(gearHtml).join('') || '<p class="none">추천 없음</p>'}
-    ${rest.length ? `<details><summary>${rest.length}개 더 보기</summary>${rest.map(gearHtml).join('')}</details>` : ''}</div>`;
+  // 순위 없는 신규 장비는 접지 않고 맨 아래에 따로
+  const ranked = sl.items.filter(g=>g.rank!=='신규'), fresh = sl.items.filter(g=>g.rank==='신규');
+  const rest = ranked.slice(SHOW);
+  return `<div class="slot"><h3>${sl.type}</h3>${ranked.slice(0,SHOW).map(gearHtml).join('') || '<p class="none">추천 없음</p>'}
+    ${rest.length ? `<details><summary>${rest.length}개 더 보기</summary>${rest.map(gearHtml).join('')}</details>` : ''}${fresh.map(gearHtml).join('')}</div>`;
 }
 if(s){
   document.title = `${s.ko} - ALDB`;
