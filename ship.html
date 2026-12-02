@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>벽람항로 노트</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#0b1220; --panel:#121b2e; --line:#22304d; --text:#e6ecf7; --sub:#8b9ab8; --accent:#4fa3ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;background:rgba(11,18,32,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .logo{font-weight:800;letter-spacing:-.02em}
+header .back{font-size:14px;color:var(--sub)}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.ship{display:flex;gap:16px;align-items:center}
+.ship img{flex:none;width:96px;height:96px;border-radius:12px;background:var(--panel)}
+.ship h1{margin:0;font-size:22px;letter-spacing:-.02em;word-break:keep-all}
+.ship p{margin:4px 0 0;font-size:13px;color:var(--sub)}
+.panel{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}
+.panel h2{margin:0 0 12px;font-size:16px}
+/* PC: 왼쪽 스킬 / 오른쪽 추천 장비, 모바일: 스킬 → 장비 순서로 쌓임 */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0 16px;align-items:start}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;gap:12px;padding:8px 0}
+.row>div{min-width:0;flex:1}
+.row b{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.row p{margin:3px 0 0;font-size:12.5px;line-height:1.55;color:var(--sub);word-break:keep-all;overflow-wrap:anywhere}
+.icon{flex:none;width:48px;height:48px;border-radius:8px;background:#0e1626;object-fit:contain}
+.row.skill>.icon{flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.skill p{white-space:pre-line}
+.kai{margin-left:6px;padding:1px 6px;border-radius:5px;background:#2c6e49;color:#fff;font-size:11px;vertical-align:1px}
+.k1{background:#b8433f}.k2{background:#2f6fb3}.k3{background:#94700f}
+.panel h2 small{margin-left:6px;font-size:12px;font-weight:400;color:var(--sub)}
+.slot+.slot{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.slot h3{margin:0 0 2px;font-size:13px;color:var(--accent)}
+.rank{display:inline-block;min-width:18px;margin-right:6px;padding:0 4px;border-radius:5px;background:var(--line);font-size:11px;line-height:18px;text-align:center}
+summary{padding:8px 0;font-size:13px;color:var(--sub);cursor:pointer}
+.opinion .body{min-height:160px;line-height:1.7;white-space:pre-wrap}
+.none{margin:6px 0;font-size:13px;color:var(--sub)}
+footer{border-top:1px solid var(--line);padding:24px 20px;font-size:12px;color:var(--sub);text-align:center;line-height:1.7}
+.row small{display:block;margin-top:2px;font-size:11.5px;color:var(--sub);opacity:.8;overflow-wrap:anywhere}
+.empty{padding:60px 0;text-align:center;color:var(--sub)}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">⚓ 벽람항로 노트</a>
+  <a class="back" href="index.html">함선 목록</a>
+</header>
+
+<main id="view"></main>
+
+<footer>
+  티어·추천 데이터: <a href="https://slaimuda.github.io/ectl/" target="_blank" rel="noopener">Azur Lane English Community Tier List</a> (MIT License)<br>
+  한국어 함선명·스킬·장비명: <a href="https://github.com/AzurLaneTools/AzurLaneData" target="_blank" rel="noopener">AzurLaneTools/AzurLaneData</a> · 장비명 일부: 국내 장비 추천 엑셀 참고<br>
+  스킬 아이콘: <a href="https://github.com/AzurAPI/azurapi-js-setup" target="_blank" rel="noopener">AzurAPI/azurapi-js-setup</a> (AGPL-3.0) · <a href="https://github.com/Fernando2603/AzurLane" target="_blank" rel="noopener">Fernando2603/AzurLane</a><br>
+  게임 이미지·텍스트 © Manjuu Co., Ltd. &amp; Yongshi Co., Ltd. / Yostar<br>
+  비공식 팬 사이트이며 수익을 내지 않습니다.
+</footer>
+
+<script src="data/ships.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get('id');
+const s = window.SHIPS.find(x=>x.id===id);
+const view = document.getElementById('view');
+// 아이콘 이미지가 없는 스킬은 종류(공격/방어/지원)를 색 칸으로 표시
+const SKILL_TYPE = {1:'공격', 2:'방어', 3:'지원'};
+const skillHtml = k => `
+  <div class="row skill">${k.icon
+    ? `<img class="icon" loading="lazy" src="img/skills/${k.icon}.png" alt="${SKILL_TYPE[k.type]||''}">`
+    : `<div class="icon k${k.type}">${SKILL_TYPE[k.type]||''}</div>`}<div><b>${k.name}</b>${k.kai?'<span class="kai">개조</span>':''}<p>${k.desc}</p></div></div>`;
+const SHOW = 3; // 슬롯마다 처음에 보여줄 장비 수
+const gearHtml = g => `
+  <div class="row"><img class="icon" loading="lazy" src="img/gears/${encodeURIComponent(g.gear)}.png" alt="">
+    <div><b><span class="rank">${g.rank}</span>${g.ko||g.name}</b>${g.ko?`<small>${g.name}</small>`:''}<p>${g.tip}</p></div></div>`;
+function slotHtml(sl){
+  const rest = sl.items.slice(SHOW);
+  return `<div class="slot"><h3>${sl.type}</h3>${sl.items.slice(0,SHOW).map(gearHtml).join('') || '<p class="none">추천 없음</p>'}
+    ${rest.length ? `<details><summary>${rest.length}개 더 보기</summary>${rest.map(gearHtml).join('')}</details>` : ''}</div>`;
+}
+if(s){
+  document.title = `${s.ko} - 벽람항로 노트`;
+  // 의견 칸(.body)은 일부러 비워 둠
+  view.innerHTML = `
+    <div class="ship">
+      <img src="img/ships/${s.id}.png" alt="${s.ko}">
+      <div><h1>${s.ko}</h1><p>${s.en}</p><p>${[s.tier+' 티어', s.code, s.nation, s.role].filter(Boolean).join(' · ')}</p></div>
+    </div>
+    <div class="cols">
+      <section class="panel"><h2>스킬 <small>수치는 Lv.1~Lv.10</small></h2><div id="skills"></div></section>
+      <section class="panel"><h2>추천 장비</h2><div id="gear"></div></section>
+    </div>
+    <section class="panel opinion"><h2>내 의견</h2><div class="body"></div></section>`;
+  // 함선별 파일만 골라 읽음. fetch 대신 script 태그라서 더블클릭으로 열어도 동작
+  const js = document.createElement('script');
+  js.src = `data/ship/${s.id}.js`;
+  js.onload = ()=>{
+    document.getElementById('skills').innerHTML = window.DETAIL.skills.map(skillHtml).join('') || '<p class="none">스킬 정보 없음</p>';
+    document.getElementById('gear').innerHTML = window.DETAIL.slots.map(slotHtml).join('');
+  };
+  js.onerror = ()=>{ document.getElementById('gear').textContent = '스킬·장비 데이터를 불러오지 못했어요.'; };
+  document.body.append(js);
+}else{
+  view.innerHTML = '<div class="empty">함선을 찾을 수 없어요.</div>';
+}
+</script>
+</body>
+</html>

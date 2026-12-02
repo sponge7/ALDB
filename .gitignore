@@ -1,0 +1,9 @@
+tools/.cache/
+__pycache__/
+.DS_Store
+# 국내 가이드 파싱본 — 작성자 허락 전엔 공개 저장소에 올리지 않음
+tools/source/kr_items.json
+tools/source/kr_map.json
+
+# 작업 메모·문서는 저장소에 올리지 않음
+*.md

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>벽람항로 노트</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#0b1220; --panel:#121b2e; --line:#22304d; --text:#e6ecf7; --sub:#8b9ab8;
+  --accent:#4fa3ff;
+  --ur:#ff7ac6; --ssr:#f5c242; --sr:#b48cff; --r:#5fb3ff; --n:#9aa6b8; --pr:#ff9f43; --dr:#ff5e5e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+a{color:inherit;text-decoration:none}
+
+/* 상단 */
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;background:rgba(11,18,32,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .logo{font-weight:800;letter-spacing:-.02em}
+header nav{display:flex;gap:16px;font-size:14px;color:var(--sub)}
+header nav a.on{color:var(--text)}
+
+/* 검색 (페이지 중단) */
+.hero{min-height:38vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:48px 20px 28px;text-align:center}
+.hero h1{margin:0 0 6px;font-size:clamp(26px,6vw,40px);letter-spacing:-.03em}
+.hero p{margin:0 0 22px;color:var(--sub);font-size:14px}
+.search{width:min(640px,100%);position:relative}
+.search input{width:100%;padding:16px 20px 16px 48px;font-size:17px;font-family:inherit;color:var(--text);
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,163,255,.2)}
+.search svg{position:absolute;left:17px;top:50%;transform:translateY(-50%);opacity:.6}
+.hint{margin-top:10px;font-size:12px;color:var(--sub)}
+
+/* 함종 탭 */
+.tabs-wrap{position:sticky;top:49px;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 20px;scrollbar-width:none;max-width:1200px;margin:0 auto}
+.tabs::-webkit-scrollbar{display:none}
+.group-label{flex:none;align-self:center;font-size:11px;color:var(--sub);padding:0 2px 0 8px}
+.group-label:first-child{padding-left:0}
+.tab{flex:none;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
+  color:var(--sub);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.tab b{font-weight:600;color:var(--text)}
+.tab small{margin-left:4px;opacity:.7;font-size:11px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab.on b{color:#fff}
+
+/* 목록 */
+main{max-width:1200px;margin:0 auto;padding:16px 20px 60px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px;font-size:13px;color:var(--sub)}
+.meta select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.card{position:relative;display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 6px 9px;
+  text-align:center;transition:transform .12s,border-color .12s}
+.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.card img{width:100%;aspect-ratio:1;border-radius:8px;display:block;background:#0e1626;border-bottom:3px solid var(--c,var(--n))}
+.card .ko{margin-top:6px;font-size:13px;font-weight:600;line-height:1.25;word-break:keep-all}
+.card .en{font-size:10.5px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tier{position:absolute;top:4px;left:4px;min-width:24px;padding:2px 5px;border-radius:6px;font-size:11px;font-weight:800;
+  background:rgba(0,0,0,.75);color:#fff}
+.t-EX{background:#e0457b}.t-0{background:#ee7d3b}.t-1{background:#d9a514;color:#111}.t-2{background:#4caf6a}
+.t-3{background:#3d8bd9}.t-4{background:#7d6bc9}.t-5{background:#6b7280}.t-N{background:#374151}
+.code{position:absolute;top:4px;right:4px;padding:2px 4px;border-radius:5px;font-size:10px;background:rgba(0,0,0,.65);color:var(--sub)}
+.empty{padding:60px 0;text-align:center;color:var(--sub)}
+footer{border-top:1px solid var(--line);padding:24px 20px;font-size:12px;color:var(--sub);text-align:center;line-height:1.7}
+mark{background:none;color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="./">⚓ 벽람항로 노트</a>
+  <nav><a class="on" href="./">함선</a><a href="#" title="준비 중">장비</a><a href="#" title="준비 중">공략</a></nav>
+</header>
+
+<section class="hero">
+  <h1>함선 검색</h1>
+  <p>티어·추천 장비는 ECTL 기준, 코멘트는 직접 씀</p>
+  <div class="search">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="함선 이름 (한글·영어·초성)" autocomplete="off">
+  </div>
+  <div class="hint">예) 뉴저지 · ㄴㅈㅈ · Musashi · 철혈 · 탱커</div>
+</section>
+
+<div class="tabs-wrap"><div class="tabs" id="tabs"></div></div>
+
+<main>
+  <div class="meta"><span id="count"></span>
+    <select id="sort"><option value="tier">티어순</option><option value="name">이름순</option><option value="rarity">레어도순</option></select>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  티어·추천 데이터: <a href="https://slaimuda.github.io/ectl/" target="_blank" rel="noopener">Azur Lane English Community Tier List</a> (MIT License)<br>
+  한국어 함선명·스킬·장비명: <a href="https://github.com/AzurLaneTools/AzurLaneData" target="_blank" rel="noopener">AzurLaneTools/AzurLaneData</a> · 장비명 일부: 국내 장비 추천 엑셀 참고<br>
+  스킬 아이콘: <a href="https://github.com/AzurAPI/azurapi-js-setup" target="_blank" rel="noopener">AzurAPI/azurapi-js-setup</a> (AGPL-3.0) · <a href="https://github.com/Fernando2603/AzurLane" target="_blank" rel="noopener">Fernando2603/AzurLane</a><br>
+  게임 이미지·텍스트 © Manjuu Co., Ltd. &amp; Yongshi Co., Ltd. / Yostar<br>
+  비공식 팬 사이트이며 수익을 내지 않습니다.
+</footer>
+
+<script src="data/ships.js"></script>
+<script>
+const HULLS = [
+  ['전위', [['DD','구축함'],['CL','경순양함'],['CA','중순양함'],['CB','대형순양함'],['AE','운송함'],['IXv','범선(전위)']]],
+  ['주력', [['BB','전함'],['BC','순양전함'],['BBV','항공전함'],['BM','모니터함'],['CV','항공모함'],['CVL','경항공모함'],['AR','공작함'],['IXm','범선(주력)']]],
+  ['잠수', [['SS','잠수함'],['SSV','잠수항모'],['IXs','범선(잠수)']]],
+];
+const HULL_KO = Object.fromEntries(HULLS.flatMap(g=>g[1]));
+const RAR = {'Ultra Rare':['--ur',0],'Decisive':['--dr',1],'Super Rare':['--ssr',2],'Priority':['--pr',3],'Elite':['--sr',4],'Rare':['--r',5],'Normal':['--n',6]};
+
+// 초성 검색
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+// 라틴 악센트만 지우고 한글은 완성형(NFC)으로 되돌림 — NFKD 상태로 두면 한글이 자모로 쪼개져서 입력 중 글자와 안 맞음
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').normalize('NFC').replace(/[\s()·.\-µμ]/g,'');
+// 받침 번호 → [남는 받침 번호, 다음 글자로 넘어갈 초성]
+const JONG_SPLIT=[[0,''],[0,'ㄱ'],[0,'ㄲ'],[1,'ㅅ'],[0,'ㄴ'],[4,'ㅈ'],[4,'ㅎ'],[0,'ㄷ'],[0,'ㄹ'],[8,'ㄱ'],[8,'ㅁ'],[8,'ㅂ'],[8,'ㅅ'],[8,'ㅌ'],[8,'ㅍ'],[8,'ㅎ'],[0,'ㅁ'],[0,'ㅂ'],[17,'ㅅ'],[0,'ㅅ'],[0,'ㅆ'],[0,'ㅇ'],[0,'ㅈ'],[0,'ㅊ'],[0,'ㅋ'],[0,'ㅌ'],[0,'ㅍ'],[0,'ㅎ']];
+const esc = c => c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+// 검색어 → 정규식: 초성(ㄴ)은 그 초성으로 시작하는 모든 글자, 마지막 글자가 받침 없으면 받침 붙은 글자까지 허용
+// 예) "ㄴ저ㅈ", "뉴저", "뉴젖"(입력 중) 모두 뉴저지에 걸림
+function toRegex(q){
+  const cs=[...q];
+  return new RegExp(cs.map((c,i)=>{
+    const ci=CHO.indexOf(c);
+    if(ci>=0){const a=0xAC00+ci*588; return `[${String.fromCharCode(a)}-${String.fromCharCode(a+587)}]`;}
+    const k=c.charCodeAt(0)-0xAC00;
+    const last = i===cs.length-1 && k>=0 && k<11172;
+    if(last && k%28===0) return `[${c}-${String.fromCharCode(c.charCodeAt(0)+27)}]`;
+    if(last){ // "뉴젖"처럼 다음 글자 초성이 받침으로 붙어 있는 입력 중 상태
+      const j=k%28, [keep,move]=JONG_SPLIT[j], base=String.fromCharCode(0xAC00+k-j+keep);
+      const nextCho=CHO.indexOf(move), a=0xAC00+nextCho*588;
+      return nextCho<0 ? esc(c) : `(?:${esc(c)}|${base}[${String.fromCharCode(a)}-${String.fromCharCode(a+587)}])`;
+    }
+    return esc(c);
+  }).join(''));
+}
+
+const ships = window.SHIPS.map(s=>({...s,
+  key: norm(s.ko)+'|'+norm(s.en)+'|'+norm(s.nation)+'|'+norm(s.role)+'|'+norm(HULL_KO[s.code]||'')}));
+
+const state = {tab: new URLSearchParams(location.search).get('hull') || 'ALL', q:'', sort:'tier'};
+
+function renderTabs(){
+  const cnt = c => ships.filter(s=>c==='ALL'||s.code===c).length;
+  let h = `<button class="tab ${state.tab==='ALL'?'on':''}" data-c="ALL"><b>전체</b><small>${ships.length}</small></button>`;
+  for(const [g,list] of HULLS){
+    h += `<span class="group-label">${g}</span>`;
+    for(const [c,ko] of list) h += `<button class="tab ${state.tab===c?'on':''}" data-c="${c}"><b>${ko}</b><small>${cnt(c)}</small></button>`;
+  }
+  tabs.innerHTML = h;
+}
+
+function render(){
+  const re = state.q ? toRegex(norm(state.q)) : null;
+  let list = ships.filter(s=>(state.tab==='ALL'||s.code===state.tab) && (!re || re.test(s.key)));
+  const by = {
+    tier:(a,b)=>a.t-b.t||a.o-b.o,
+    name:(a,b)=>a.ko.localeCompare(b.ko,'ko'),
+    rarity:(a,b)=>(RAR[a.rarity]?.[1]??9)-(RAR[b.rarity]?.[1]??9)||a.t-b.t,
+  }[state.sort];
+  list.sort(by);
+  count.textContent = `${state.tab==='ALL'?'전체':HULL_KO[state.tab]} ${list.length}척` + (state.q?` · "${state.q}" 검색`:'');
+  grid.innerHTML = list.length ? list.map(s=>`
+    <a class="card" href="ship.html?id=${encodeURIComponent(s.id)}" data-id="${s.id}" style="--c:var(${(RAR[s.rarity]||['--n'])[0]})" title="${s.en} · ${s.nation} · ${s.role}">
+      <span class="tier t-${s.tier}">${s.tier}</span><span class="code">${s.code}</span>
+      <img loading="lazy" src="img/ships/${s.id}.png" alt="${s.ko}">
+      <div class="ko">${s.ko}</div><div class="en">${s.en}</div>
+    </a>`).join('') : `<div class="empty">검색 결과가 없어요.</div>`;
+}
+
+tabs.addEventListener('click',e=>{
+  const b=e.target.closest('.tab'); if(!b) return;
+  state.tab=b.dataset.c;
+  history.replaceState(null,'',state.tab==='ALL'?'./':'?hull='+state.tab);
+  renderTabs(); render();
+  tabs.querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+});
+// 모바일 한글 키보드는 조합 중에 input 이벤트를 안 보내는 경우가 있어서 여러 이벤트로 받음
+const onQ=()=>{const v=q.value.trim(); if(v!==state.q){state.q=v; render();}};
+['input','keyup','compositionupdate','compositionend'].forEach(ev=>q.addEventListener(ev,()=>setTimeout(onQ)));
+sort.addEventListener('change',e=>{state.sort=e.target.value; render();});
+
+const setTop=()=>document.querySelector('.tabs-wrap').style.top=document.querySelector('header').offsetHeight+'px';
+setTop(); addEventListener('resize',setTop);
+renderTabs(); render();
+if(state.tab!=='ALL') tabs.querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest'});
+</script>
+</body>
+</html>
