@@ -17,6 +17,13 @@ def read(name):
     return lua.read_lua(p)
 E, N = read('equip_data_statistics'), read('weapon_name')
 W = {**read('weapon_property'), **read('weapon_property_2'), **read('weapon_property_3')}   # 신규 장비는 _2, _3에 있음
+B = {**read('bullet_template'), **read('bullet_template_2')}   # 탄: 장갑별 효율·탄속·폭발 범위
+
+def bullet(weapon):
+    q = B[str(weapon['bullet_ID'][0])]
+    hit = q['hit_type'] if isinstance(q['hit_type'], dict) else {}
+    return {'mods': [round(x * 100) for x in q['damage_type']], 'speed': q['velocity'], 'area': hit.get('range'), 'type': q['type']}
+def mods_text(m): return f'경장갑 {m[0]}% · 중형장갑 {m[1]}% · 중장갑 {m[2]}%'
 
 def find(base_id, image, names=()):
     """ECTL 장비 → 게임 장비 id. BaseID가 어긋난 것은 아이콘 번호나 이름으로 찾음"""
@@ -68,6 +75,10 @@ def plane_rows(equip_id):
         a, b, c = x['dmg']
         rows.append(['기총' if x['gun'] else '무장', f"{x['name']}" + (f" ×{x['n']}" if x['n'] else '') + f": {a} → {b}" + (f' (+{top}강 {c})' if c != b else '')])
     drop = [x for x in lo if not x['gun']]
+    for x in drop:   # 무장이 여러 개면 무장 이름을 붙여 구분
+        q = bullet(full(W, x['id'])); pre = x['name'] + ': ' if len(drop) > 1 else ''
+        rows.append(['장갑별 효율', pre + mods_text(q['mods'])])
+        rows.append(['탄속·폭발', pre + f"탄속 {q['speed']}" + (f" · 폭발 범위 {q['area']}" if q['area'] else '')])
     if drop and all(x['n'] for x in drop):
         tot = [sum(x['dmg'][k] * x['n'] * x['coef'][k] / 100 for x in drop) for k in (1, 2)]
         sec = [seconds(full(W, at(equip_id, l)['weapon_id'][0])['reload_max']) for l in (mid, top)]

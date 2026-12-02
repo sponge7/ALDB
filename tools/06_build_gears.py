@@ -15,16 +15,16 @@ import weapons as wp
 spec = importlib.util.spec_from_file_location('detail', os.path.join(HERE, '04_build_detail.py'))
 d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d)
 
-TYPE = {'Augment Module':'증강', 'Auxiliary':'설비', 'BB Gun':'전함 주포', 'DD Gun':'구축 주포', 'CA Gun':'중순 주포', 'CL Gun':'경순 주포',
+TYPE = {'Augment Module':'특수장비', 'Auxiliary':'설비', 'BB Gun':'전함 주포', 'DD Gun':'구축 주포', 'CA Gun':'중순 주포', 'CL Gun':'경순 주포',
         'CB Gun':'대순 주포', 'SS Gun':'잠수함 함포', 'Torpedo Bomber':'뇌격기', 'Dive Bomber':'폭격기', 'Fighter':'전투기', 'Seaplane':'수상기',
         'ASW Bomber':'대잠기', 'AA Gun':'대공포', 'VT Gun':'대공포 (시한 신관)', 'Torpedo':'어뢰', 'Submarine Torpedo':'잠수함 어뢰',
-        'Cargo':'화물', 'Missile':'미사일', 'Depth Charge':'폭뢰'}
+        'Cargo':'화물', 'Missile':'미사일', 'Depth Charge':'폭뢰', 'Sonar':'설비', 'ASW Helicopter':'대잠기'}
 NATION = {'Universal':'공용', 'Eagle Union':'이글 유니온', 'Sakura Empire':'중앵', 'Royal Navy':'로열', 'Iron Blood':'철혈', 'Iris Libre':'자유 아이리스',
           'Vichya Dominion':'비시아', 'Northern Parliament':'북방연합', 'Sardegna Empire':'사디아', 'Dragon Empery':'동황', 'Tempesta':'템페스타',
           'Iris Orthodoxy':'아이리스 정교국', 'Neptunia':'넵튠 시리즈', 'Hololive':'홀로라이브', 'KizunaAI':'키즈나 아이', 'Venus Vacation':'비너스 배케이션',
-          'The Idolmaster':'아이돌마스터', 'SSSS':'SSSS(그리드맨)', 'Atelier Ryza':'라이자의 아틀리에', 'Senran Kagura':'섬란 카구라', 'META':'META',
+          'The Idolmaster':'아이돌마스터', 'SSSS':'SSSS(그리드맨)', 'Date A Live':'데이트 어 라이브', 'Atelier Ryza':'라이자의 아틀리에', 'Senran Kagura':'섬란 카구라', 'META':'META',
           'To LOVE-Ru':'To LOVE루', 'Atelier Yumia':'유미아의 아틀리에', 'Kingdom of Tulipa':'튤리파 왕국', 'BLACK★ROCK SHOOTER':'블랙★록 슈터'}
-AMMO = {'HE':'고폭탄', 'AP':'철갑탄', 'AP*':'철갑탄', 'APM':'철갑탄', 'Normal':'통상탄', 'SAP':'반철갑탄', 'Acoustic Homing':'음향 유도', 'Sanshikidan':'삼식탄'}
+AMMO = {'HE':'고폭탄', 'AP':'철갑탄', 'AP*':'철갑탄', 'APM':'철갑탄', 'Normal':'통상탄', 'SAP':'반철갑탄', 'Acoustic Homing':'음향 유도', 'Sanshikidan':'삼식탄', 'Beehive':'삼식탄'}
 CHAR = {'Lock-On':'조준', 'Bracketing':'협차 사격', 'Normal':'일반', 'Acoustic Homing':'음향 유도', 'Guided':'유도', 'Scattershot':'산탄', 'Barrage':'탄막'}
 # (이름, 기본 키, +10강 키, 단위)
 STATS = [('내구','Health','HealthMax',''), ('포격','Firepower','FPMax',''), ('뇌장','Torpedo','TorpMax',''), ('항공','Aviation','AvMax',''),
@@ -44,7 +44,7 @@ RULES = [
   (r'Any (T\d/T?\d) Tech [Bb]ox', r'모든 \1 장비상자'), (r'Non-Ironblood (T\d/T?\d) Tech Boxes', r'철혈 제외 \1 장비상자'),
   (r'(T\d/T?\d) Eagle Tech [Bb]ox', r'\1 이글 유니온 장비상자'), (r'(T\d/T?\d) Royal Tech [Bb]ox', r'\1 로열 장비상자'),
   (r'(T\d/T?\d) Sakura Tech [Bb]ox', r'\1 중앵 장비상자'), (r'(T\d/T?\d) Iron ?[Bb]lood Tech [Bb]ox', r'\1 철혈 장비상자'),
-  (r'^Augmentation$', '증강 장비 제작'), (r'^Gear Lab$', '장비 개발'),
+  (r'^Augmentation$', '특수장비 제작'), (r'^Gear Lab$', '장비 개발'),
   (r'Clear the Supply Line Disruption Daily|Supply Line Disruption', '일일 임무 (Supply Line Disruption)'),
   (r'Collection Reward \((.+?) (\d)(?:st|nd|rd) rank\)', r'도감 수집 보상 (\1, \2단계)'),
   (r'Stock equipment on ', '기본 장착 장비: '),
@@ -73,6 +73,13 @@ MANUAL = {
   'Visitors Dyed in Red (D3), and': 'Visitors Dyed in Red (D3), Universe in Unison (SP5). 설계도는 장비 연구에서도 획득',
   'Acquired through Angel of the Iris, Research': 'Angel of the Iris, 장비 연구',
   'Clear the Supply Line Disruption Daily': '일일 임무 (Supply Line Disruption)',
+  'Acquired in Visitors Dyed in Red and its rerun': 'Visitors Dyed in Red 본편·복각 (이벤트 상점, 2500), 장비 연구 (1/2기)',
+  'An Exercise Gone Slightly Wrong and': 'An Exercise Gone Slightly Wrong, Happy Lunar New Year 2023 (드롭)',
+  'Available from point exchange during': 'Looking Glass of Fact and Fiction (포인트 교환)',
+  'Available from the "Resistance Rally"': 'Looking Glass of Fact and Fiction (미니게임 Resistance Rally)',
+  'Letters and Travels event milestone': 'Letters and Travels (포인트 보상)',
+  'Scherzo of Iron and Blood event milestone': 'Scherzo of Iron and Blood (포인트 보상), 코어 데이터 상점',
+  'Summons From the Sakura Empire Day 7': 'Summons From the Sakura Empire (7일차 보상)',
 }
 def place(x):
     raw = re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1', x).strip()
@@ -81,7 +88,9 @@ def place(x):
     # "Drop from X, Y" → "X (드롭), Y"
     for a, b in (('Drop from', '드롭'), ('Milestone reward from', '포인트 보상'), ('Reward from', '이벤트 보상')):
         raw = re.sub(a + r' +([^,.]+)', lambda m: f'{m.group(1).strip()} ({b})', raw)
+    raw = re.sub(r'\s*<br ?/?>\s*', ', ', raw)
     for a, b in RULES: raw = re.sub(a, b, raw)
+    raw = raw.replace('코어 데이터 상점 Available in Empyreal Tragicomedy (이벤트 상점) for 2000', '코어 데이터 상점, Empyreal Tragicomedy (이벤트 상점, 2000)').replace(" Sardegna's Glory. The Flame", ', The Flame').replace('and Aurora Noctis as a (해역 드롭) in D3', 'Aurora Noctis D3 (해역 드롭)').replace(', and more', ' 등').replace('Event Map Reward', '이벤트 해역 보상')
     return raw.replace('Map Drop (D3)', '해역 드롭 (D3)').replace(' Exchange', ' (교환 상점)').replace(' Rerun Shop', ' 복각 (이벤트 상점)').replace(' Rerun', ' 복각').replace(' Shop', ' (이벤트 상점)').replace(' points gacha', ' 포인트 뽑기').strip(' .')
 
 def kind(x, table):
@@ -92,13 +101,17 @@ def kind(x, table):
 
 def num(x): return f'{x:g}' if isinstance(x, (int, float)) else str(x)
 def packed(x):
-    """증강 스탯은 '값*1000 + 무작위 추가치'로 들어 있음: 17005 → 17~22"""
+    """특수장비 스탯은 '값*1000 + 무작위 추가치'로 들어 있음: 17005 → 17~22"""
     a, r = divmod(int(x), 1000)
     return f'{a}~{a + r}' if r and a else num(a or r)
 
 def main():
     gears = d.load('tools', 'source', 'gears.json')
     ko = {**d.gear_names_ko(), **d.official_names(gears)}
+    q = os.path.join(HERE, 'source', 'extra_gears.json')   # 08_extra_gears.py 결과 (도감 전용)
+    if os.path.exists(q):
+        extra = json.load(open(q, encoding='utf-8'))
+        gears = {**gears, **extra}; ko.update({g: v['ko'] for g, v in extra.items()})
     by_name = {v['Name']: ko.get(g) for g, v in gears.items()}
     eq, sp, sk, names = (d.fetch(n) for n in ['kr_equip.json', 'kr_spweapon.json', 'kr_skills.json', 'kr_name_code.json'])
     sp_icon = {}
@@ -133,14 +146,21 @@ def main():
         eid = wp.find(v['BaseID'], v['Image'], [ko.get(g)]) if not aug else None
         known = eid and wp.at(eid, 0).get('weapon_id') and wp.full(wp.W, wp.at(eid, 0)['weapon_id'][0])
         if known and val('Coef'): st.append(wp.coef_row(eid))   # ECTL의 CoefMax는 +10강이 아니라 최고 강화 값이라 게임 데이터를 씀
-        if val('ArmorModL'): st.append(['장갑별 효율', f"경장갑 {num(v['ArmorModL'])}% · 중형장갑 {num(v['ArmorModM'])}% · 중장갑 {num(v['ArmorModH'])}%"])
+        mods = [v[k] for k in ('ArmorModL', 'ArmorModM', 'ArmorModH')] if val('ArmorModL') else None
+        air = v['Type'] in ('AA Gun', 'VT Gun')
+        if known and not plane and not air:
+            game = wp.bullet(wp.full(wp.W, wp.at(eid, 0)['weapon_id'][0]))['mods']
+            if mods and [int(x) for x in mods] != game: odd.add(('장갑 효율이 게임과 다름', g))
+            mods = game
+        if mods: st.append(['장갑별 효율', wp.mods_text([num(x) for x in mods])])
+        elif air: st.append(['장갑별 효율', '해당 없음 (적 함재기를 공격)'])
         if val('WepRange'): st.append(['사거리', (num(v['WepRangeMin']) + '~' if val('WepRangeMin') else '') + num(v['WepRange'])])
         add('발사각', 'Angle', None, '°'); add('탄 퍼짐', 'Spread'); add('탄속', 'ProjSpeed'); add('폭발 범위', 'AoE')
         add('기체 내구', 'PlaneHP', 'PlaneHPMax'); add('기체 속도', 'PlaneSpeed'); 
         # 표기 대미지 → DPS. 충돌(CrashDamage)은 무장 딜로 오해하기 쉬워 이름을 바꾸고 맨 아래에 둠
         if known and plane: st += wp.plane_rows(eid)
         elif known and val('Damage'):
-            st += wp.gun_rows(eid, float(val('VolleyTime') or 0), [v[k] for k in ('ArmorModL', 'ArmorModM', 'ArmorModH')] if val('ArmorModL') else None)
+            st += wp.gun_rows(eid, float(val('VolleyTime') or 0), mods)
         if val('CrashDamage'): st.append(['몸통박치기 피해', f"{num(v['CrashDamage'])} (무장 딜과 별개)"])
 
         fx = []
@@ -164,11 +184,18 @@ def main():
         if not get: no_get.append(ko.get(g) or v['Name'])
         for k, t in (('Type', TYPE), ('Nationality', NATION)):
             if v[k] not in t: odd.add((k, v[k]))
-        out[g] = {'type': TYPE.get(v['Type'], v['Type']), 'nation': NATION.get(v['Nationality'], v['Nationality']), 'star': v['Stars'],
+        out[g] = {**({'ko': ko[g]} if g in ko else {}), 'en': v['Name'], 'type': TYPE.get(v['Type'], v['Type']), 'nation': NATION.get(v['Nationality'], v['Nationality']), 'star': v['Stars'],
                   'lv': wp.levels(eid)[0] or 10 if known else 10, 'stats': st, 'fx': fx, 'get': get}
 
     p = os.path.join(d.ROOT, 'tools', 'source', 'new_gears.json')   # 07_new_gears.py 결과
-    if os.path.exists(p): out.update({x['id']: x['info'] for x in json.load(open(p, encoding='utf-8'))})
+    if os.path.exists(p): out.update({x['id']: {'ko': x['ko'], 'new': 1, **x['info']} for x in json.load(open(p, encoding='utf-8'))})
+    # 장비도감 목록·정렬용: d = 최고 강화 DPS, a = 장갑별 DPS [경, 중형, 중], m = 장갑별 효율 글
+    for x in out.values():
+        for k, val in x['stats']:
+            if k == '표기 DPS': x['d'] = float(re.findall(r'강 ([\d.]+)', val)[-1])
+            elif k.startswith('장갑별 DPS'): x['a'] = [float(n) for n in re.findall(r'장갑 ([\d.]+)', val)]
+            elif k == '장갑별 효율' and '%' in val: x.setdefault('m', []).append('/'.join(re.findall(r'장갑 ([\d.]+)%', val)))
+        x['star'] = int(x['star'])
     txt = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
     open(os.path.join(d.ROOT, 'data', 'gears.js'), 'w', encoding='utf-8').write('window.GEARS=' + txt + ';')
     print(f'장비 {len(out)} · {len(txt.encode()) // 1024}KB · 스펙 없음 {sum(not x["stats"] for x in out.values())} · 효과 있음 {sum(bool(x["fx"]) for x in out.values())}')

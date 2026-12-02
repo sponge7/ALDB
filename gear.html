@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장비도감 - ALDB</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gear-modal.css">
+<style>
+:root{--bg:#0b1220; --panel:#121b2e; --line:#22304d; --text:#e6ecf7; --sub:#8b9ab8; --accent:#4fa3ff;
+  --s6:#ff7ac6; --s5:#f5c242; --s4:#b48cff; --s3:#5fb3ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+a{color:inherit;text-decoration:none}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px}
+header .logo{font-weight:800;letter-spacing:-.02em}
+header nav{display:flex;gap:16px;font-size:14px;color:var(--sub)}
+header nav a.on{color:var(--text)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 20px 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.tab small{margin-left:4px;opacity:.7;font-size:11px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:1200px;margin:0 auto;padding:16px 20px 60px}
+.tools{display:flex;gap:8px}
+.tools input,.tools select{min-width:0;padding:11px 12px;font:inherit;font-size:16px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.tools input{flex:1}
+.tools select{flex:none;max-width:45%;font-size:14px}
+.meta{margin:12px 0;font-size:13px;color:var(--sub);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:8px}
+.gear{display:flex;gap:12px;align-items:center;min-width:0;padding:10px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;cursor:pointer}
+.gear:hover,.gear:focus-visible{border-color:var(--accent)}
+.gear img{flex:none;width:52px;height:52px;object-fit:contain;border-radius:8px;background:#0e1626}
+.gear>div{flex:1;min-width:0}
+.gear b{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.gear p{margin:3px 0 0;font-size:12px;color:var(--sub);overflow-wrap:anywhere}
+.gear .v{color:var(--text)}
+.new{margin-left:6px;padding:1px 6px;border-radius:5px;background:#2c6e49;color:#fff;font-size:11px}
+.empty,.none{color:var(--sub);font-size:13px}
+.empty{padding:60px 0;text-align:center}
+footer{border-top:1px solid var(--line);padding:24px 20px;font-size:12px;color:var(--sub);text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="top">
+  <header>
+    <a class="logo" href="index.html">⚓ ALDB</a>
+    <nav><a href="index.html">함선</a><a class="on" href="gear.html">장비</a><a href="#" title="준비 중">공략</a></nav>
+  </header>
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<main>
+  <div class="tools">
+    <input id="q" type="search" placeholder="장비 이름 (한글·영어·초성)" autocomplete="off" aria-label="장비 검색">
+    <select id="sort" aria-label="정렬">
+      <option value="star">레어도순</option><option value="d">DPS순</option>
+      <option value="a0">경장갑 DPS순</option><option value="a1">중형장갑 DPS순</option><option value="a2">중장갑 DPS순</option>
+      <option value="name">이름순</option>
+    </select>
+  </div>
+  <div class="meta" id="meta"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  장비 스펙·획득처: <a href="https://slaimuda.github.io/ectl/" target="_blank" rel="noopener">Azur Lane English Community Tier List</a> (MIT License)<br>
+  한국어 장비명·효과·무장 수치: <a href="https://github.com/AzurLaneTools/AzurLaneData" target="_blank" rel="noopener">AzurLaneData</a> · <a href="https://github.com/AzurLaneTools/AzurLaneLuaScripts" target="_blank" rel="noopener">AzurLaneLuaScripts</a> · 장비명 일부: 국내 장비 추천 엑셀 참고<br>
+  신규 장비 그림: <a href="https://github.com/Fernando2603/AzurLane" target="_blank" rel="noopener">Fernando2603/AzurLane</a><br>
+  게임 이미지·텍스트 © Manjuu Co., Ltd. &amp; Yongshi Co., Ltd. / Yostar<br>
+  비공식 팬 사이트이며 수익을 내지 않습니다.
+</footer>
+
+<script src="data/gears.js"></script>
+<script>
+// 탭: [이름, 포함할 장비 종류]
+const TABS = [['전체',null],['구축포',['구축 주포']],['경순포',['경순 주포']],['중순포',['중순 주포']],['대순포',['대순 주포']],['전함포',['전함 주포']],
+  ['어뢰',['어뢰','잠수함 어뢰','미사일']],['대공포',['대공포','대공포 (시한 신관)']],['전투기',['전투기']],['폭격기',['폭격기']],['뇌격기',['뇌격기']],
+  ['수상기·대잠',['수상기','대잠기','폭뢰','잠수함 함포']],['설비',['설비','화물']],['특수장비',['특수장비']]];
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const norm = s => (s||'').toLowerCase().normalize('NFC').replace(/[\s()·.,\-"'\/]/g,'');
+const cho = s => [...s].map(c=>{const k=c.charCodeAt(0)-0xAC00; return k>=0&&k<11172 ? CHO[Math.floor(k/588)] : c;}).join('');
+const gears = Object.entries(window.GEARS).map(([id,g])=>{
+  const key = norm(g.ko)+'|'+norm(g.en)+'|'+norm(g.nation)+'|'+norm(g.type);
+  return {id, ...g, name:g.ko||g.en, key, cho:cho(norm(g.ko))};
+});
+const el = id => document.getElementById(id);
+const state = {tab: Math.max(0, TABS.findIndex(t=>t[0]===new URLSearchParams(location.search).get('type'))), q:'', sort:'star'};
+const inTab = (g,i) => !TABS[i][1] || TABS[i][1].includes(g.type);
+
+function renderTabs(){
+  el('tabs').innerHTML = TABS.map(([n],i)=>`<button class="tab ${i===state.tab?'on':''}" data-i="${i}">${n}<small>${gears.filter(g=>inTab(g,i)).length}</small></button>`).join('');
+}
+function render(){
+  const q = norm(state.q), isCho = q && [...q].every(c=>CHO.includes(c));
+  const list = gears.filter(g=>inTab(g,state.tab) && (!q || (isCho ? g.cho.includes(q) : g.key.includes(q))));
+  const value = g => state.sort==='d' ? g.d : state.sort[0]==='a' ? g.a?.[+state.sort[1]] : null;   // 값이 없는 장비는 맨 뒤
+  list.sort((a,b)=> state.sort==='name' ? a.name.localeCompare(b.name,'ko')
+    : state.sort==='star' ? b.star-a.star || a.name.localeCompare(b.name,'ko')
+    : (value(b)??-1)-(value(a)??-1) || b.star-a.star);
+  const armor = state.sort[0]==='a';
+  el('meta').textContent = `${TABS[state.tab][0]} ${list.length}개` + (
+    armor ? ' · 장갑별 DPS는 함포·어뢰만 있어요.' : state.sort==='d' ? ' · 최고 강화, 전부 명중 기준. 같은 종류끼리만 비교하세요.' : '');
+  el('grid').innerHTML = list.map(g=>`
+    <div class="gear" role="button" tabindex="0" data-gear="${g.id}" style="--c:var(--s${Math.max(3,g.star)})">
+      <img loading="lazy" src="img/gears/${encodeURIComponent(g.id)}.png" alt="">
+      <div><b>${g.name}</b>${g.new?'<span class="new">신규</span>':''}
+        <p>${'★'.repeat(g.star)} · ${g.type} · ${g.nation}</p>
+        ${g.d ? `<p class="v">DPS ${g.d}${armor&&value(g)!=null ? ` · ${['경장갑','중형장갑','중장갑'][+state.sort[1]]} ${value(g)}` : ''}</p>` : ''}
+        ${g.m ? `<p>장갑 효율 ${[...new Set(g.m)].join(' · ')}</p>` : ''}</div>
+    </div>`).join('') || '<div class="empty">검색 결과가 없어요.</div>';
+}
+el('tabs').addEventListener('click',e=>{
+  const b = e.target.closest('.tab'); if(!b) return;
+  state.tab = +b.dataset.i;
+  history.replaceState(null,'',state.tab ? '?type='+encodeURIComponent(TABS[state.tab][0]) : 'gear.html');
+  renderTabs(); render(); scrollTo(0,0);
+  el('tabs').querySelector('.on').scrollIntoView({inline:'center',block:'nearest'});
+});
+// 모바일 한글 키보드는 조합 중에 input 이벤트를 안 보내는 경우가 있어서 여러 이벤트로 받음
+const onQ = ()=>{ const v = el('q').value.trim(); if(v!==state.q){ state.q = v; render(); } };
+['input','keyup','compositionupdate','compositionend'].forEach(ev=>el('q').addEventListener(ev,()=>setTimeout(onQ)));
+el('sort').addEventListener('change',e=>{ state.sort = e.target.value; render(); });
+renderTabs(); render();
+if(state.tab) el('tabs').querySelector('.on').scrollIntoView({inline:'center',block:'nearest'});
+</script>
+<script src="gear-modal.js"></script>
+</body>
+</html>

@@ -19,7 +19,7 @@ TYPE_KO = {
   'Submarine-mounted 203mm Gun':'잠수함용 203mm 함포', 'Submarine Torpedoes':'잠수함 어뢰', 'Auxiliary Equipment':'설비',
   'Auxiliaries':'설비', 'Auxiliary':'설비', 'Anti-Air Guns':'대공포', 'Torpedo Bombers':'뇌격기', 'Dive Bombers':'폭격기',
   'ASW Bombers':'대잠기', 'Seaplanes':'수상기', 'Fighters':'전투기', 'Fighter':'전투기', 'Torpedoes':'어뢰', 'Missiles':'미사일',
-  'Augment':'증강', 'Cargo':'화물', '(Specific)':'(전용)', 'Main Guns':'주포', 'Guns':'함포',
+  'Augment':'특수장비', 'Cargo':'화물', '(Specific)':'(전용)', 'Main Guns':'주포', 'Guns':'함포',
   'on retrofit':'개조 시', 'Retrofit':'개조', 'MLB':'풀돌', 'on LB':'한계돌파 ', 'LB':'한계돌파 ', 'Dev.':'개발 ',
   'DD':'구축', 'CL':'경순', 'CA':'중순', 'CB':'대순', 'BB':'전함',
 }
@@ -191,7 +191,7 @@ def build_skills(site):
 
 NAME_FIX = {'533nn':'533mm', '134mnm':'134mm', '핼켓':'헬캣'}  # 엑셀 오타
 def official_names(gears):
-    """게임 데이터의 장비명. 증강은 번호 체계가 달라 BaseID가 엉뚱한 장비와 겹치므로
+    """게임 데이터의 장비명. 특수장비은 번호 체계가 달라 BaseID가 엉뚱한 장비와 겹치므로
     아이콘 번호까지 같을 때만 사용 (BaseID가 없으면 아이콘 번호로 이름이 하나뿐일 때만)."""
     eq, sp = fetch('kr_equip.json'), fetch('kr_spweapon.json')
     sp_icon = {str(v['icon']): v['name'] for v in sp.values() if v.get('icon') and v.get('name')}
@@ -201,7 +201,7 @@ def official_names(gears):
         if v.get('icon') and n and not n.startswith('【'): by_icon[str(v['icon'])].add(n)
     res = {}
     for g, v in gears.items():
-        if v['Type'] == 'Augment Module':   # 증강은 별도 파일. 아이콘 번호는 Image 안의 숫자 ('Augment_14360', '10120.png')
+        if v['Type'] == 'Augment Module':   # 특수장비은 별도 파일. 아이콘 번호는 Image 안의 숫자 ('Augment_14360', '10120.png')
             n = sp_icon.get(re.search(r'\d+', str(v['Image'])).group())
             if n: res[g] = ' '.join(n.split())
             continue
@@ -246,7 +246,7 @@ def main():
             # ECTL 순위가 없는 신규 장비: 장착 가능한 슬롯에만 '신규'로
             if n < len(kinds):
                 items += [{'rank': '신규', 'gear': x['id'], 'name': x['ko'], 'tip': x['get'] + ' 신규 장비. 추천 순위는 아직 없습니다.'}
-                          for x in new if x['kind'] in kinds[n] and hull in x['ships']]
+                          for x in new if not x.get('dex') and x['kind'] in kinds[n] and hull in x['ships']]
             types.add(type_ko(sl['type']))
             slots.append({'type': type_ko(sl['type']), 'items': items})
         txt = json.dumps({**({'generic': 1} if s.get('generic') else {}), 'skills': skills.get(idmap[s['id']], []), 'slots': slots}, ensure_ascii=False, separators=(',', ':'))

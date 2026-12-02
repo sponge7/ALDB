@@ -1,0 +1,19 @@
+/* 장비 상세 창 (ship.html, gear.html 공용): PC는 가운데, 모바일은 아래에서. 색 변수는 각 페이지의 :root 것을 씀 */
+dialog{width:min(520px,100%);max-width:none;max-height:85vh;padding:0;overflow:auto;overscroll-behavior:contain;
+  background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+@media(max-width:760px){dialog{margin:auto 0 0;border-radius:14px 14px 0 0}}
+.gd{padding:16px}
+.gd-head{display:flex;gap:12px;align-items:flex-start}
+.gd-head img{flex:none;width:64px;height:64px;border-radius:8px;background:#0e1626;object-fit:contain}
+.gd-head div{flex:1;min-width:0}
+.gd-head h2{margin:0;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.gd-head p{margin:3px 0 0;font-size:12px;color:var(--sub);overflow-wrap:anywhere}
+.gd-close{flex:none;width:40px;height:40px;margin:-8px -8px 0 0;border:0;background:none;color:var(--sub);font-size:20px;cursor:pointer}
+.gd h3{margin:18px 0 6px;font-size:13px;color:var(--accent)}
+.gd h3 small{margin-left:6px;font-weight:400;color:var(--sub)}
+.gd ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6;overflow-wrap:anywhere}
+.gd table{width:100%;border-collapse:collapse;font-size:13.5px}
+.gd th,.gd td{padding:6px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.gd th{width:96px;font-weight:400;color:var(--sub)}
+.gd .fx{margin:0 0 8px;font-size:13.5px;line-height:1.6;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}

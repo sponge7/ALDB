@@ -110,7 +110,7 @@ def main():
                 lists = [next(sl['items'] for s in src.values() if s['code'] == code for sl in s['slots'][:3] if sl['type'] == x) for x in names]
                 slots[k] = {'type': '/'.join(names), 'items': sorted((x for l in lists for x in l), key=lambda x: x['rank'])}
             print('   →', [(s['type'], len(s['items'])) for s in slots[:3]])
-        # 증강: 여러 함선이 같이 쓰는 것만 (전용 증강 제외), 같은 함종에서 가장 흔한 목록
+        # 특수장비: 여러 함선이 같이 쓰는 것만 (전용 특수장비 제외), 같은 함종에서 가장 흔한 목록
         augs = Counter(json.dumps([x for x in s['slots'][5]['items'] if used[x['gear']] > 1]) for s in src.values() if s['code'] == code)
         aug = json.loads(augs.most_common(1)[0][0])
         ranks = {r: n for n, r in enumerate(sorted({x['rank'] for x in aug}), 1)}
