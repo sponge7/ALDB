@@ -1,7 +1,7 @@
 """최신 한국 서버 게임 데이터를 tools/.cache/kr_*.json 에 더함. 05 전에 실행.
 
 지금 쓰는 AzurLaneData(JSON)는 2026년 5월에 멈춰서, 계속 갱신되는 AzurLaneTools/AzurLaneLuaScripts(Lua)에서 가져옴.
-이미 있는 항목은 건드리지 않고 없는 id만 추가 → 기존 함선 내용은 바뀌지 않음.
+스킬 설명은 최신 것으로 바꾸고, 나머지는 없는 id만 추가 → 기존 함선의 능력치·장착 조건은 바뀌지 않음.
 사용법: python tools/00_update_game_data.py   (다시 받으려면 tools/.cache/lua 를 지우고 실행)
 """
 import json, os, re, urllib.request
@@ -58,7 +58,9 @@ def main():
         new, q = read_lua(p), os.path.join(CACHE, dst)
         old = json.load(open(q, encoding='utf-8'))
         add = {k: v for k, v in new.items() if k not in old}
-        json.dump({**old, **add}, open(q, 'w', encoding='utf-8'), ensure_ascii=False)
+        # 스킬 설명은 게임에서 고쳐지기도 하므로 최신 것을 우선, 나머지는 없는 것만 추가
+        merged = {**old, **new} if dst == 'kr_skills.json' else {**old, **add}
+        json.dump(merged, open(q, 'w', encoding='utf-8'), ensure_ascii=False)
         same = sum(new.get(k) == v for k, v in old.items())
         print(f'{dst}: 기존 {len(old)} (그대로인 것 {same}) + 추가 {len(add)}')
 
