@@ -10,7 +10,7 @@
   "get": "장비 연구 (9기)",
   "info": {
    "type": "폭격기",
-   "nation": "철혈",
+   "nation": "메탈 블러드",
    "star": 6,
    "lv": 10,
    "stats": [
@@ -137,7 +137,7 @@
   "get": "장비 연구 (9기)",
   "info": {
    "type": "전함 주포",
-   "nation": "로열",
+   "nation": "로열 네이비",
    "star": 5,
    "lv": 10,
    "stats": [
@@ -208,7 +208,7 @@
   "get": "장비 연구 (9기)",
   "info": {
    "type": "어뢰",
-   "nation": "중앵",
+   "nation": "사쿠라 엠파이어",
    "star": 5,
    "lv": 10,
    "stats": [
@@ -287,7 +287,7 @@
   "get": "장비 연구 (9기)",
   "info": {
    "type": "구축 주포",
-   "nation": "자유 아이리스",
+   "nation": "아이리스 리브레",
    "star": 5,
    "lv": 10,
    "stats": [
@@ -361,7 +361,7 @@
   "get": "장비 연구 (9기)",
   "info": {
    "type": "어뢰",
-   "nation": "자유 아이리스",
+   "nation": "아이리스 리브레",
    "star": 5,
    "lv": 10,
    "stats": [
@@ -441,7 +441,7 @@
   "dex": 1,
   "info": {
    "type": "구축 주포",
-   "nation": "중앵",
+   "nation": "사쿠라 엠파이어",
    "star": 6,
    "lv": 10,
    "stats": [
@@ -510,7 +510,7 @@
   "dex": 1,
   "info": {
    "type": "뇌격기",
-   "nation": "철혈",
+   "nation": "메탈 블러드",
    "star": 5,
    "lv": 10,
    "stats": [
@@ -559,7 +559,7 @@
   "dex": 1,
   "info": {
    "type": "경순 주포",
-   "nation": "로열",
+   "nation": "로열 네이비",
    "star": 5,
    "lv": 10,
    "stats": [
@@ -628,7 +628,7 @@
   "dex": 1,
   "info": {
    "type": "경순 주포",
-   "nation": "로열",
+   "nation": "로열 네이비",
    "star": 6,
    "lv": 10,
    "stats": [
@@ -708,7 +708,7 @@
   "dex": 1,
   "info": {
    "type": "대공포",
-   "nation": "자유 아이리스",
+   "nation": "아이리스 리브레",
    "star": 4,
    "lv": 10,
    "stats": [
@@ -776,7 +776,7 @@
   "dex": 1,
   "info": {
    "type": "대공포",
-   "nation": "자유 아이리스",
+   "nation": "아이리스 리브레",
    "star": 5,
    "lv": 10,
    "stats": [
@@ -833,7 +833,7 @@
   "dex": 1,
   "info": {
    "type": "전투기",
-   "nation": "북방연합",
+   "nation": "노스 유니온",
    "star": 3,
    "lv": 6,
    "stats": [
@@ -866,7 +866,7 @@
   "dex": 1,
   "info": {
    "type": "전투기",
-   "nation": "북방연합",
+   "nation": "노스 유니온",
    "star": 4,
    "lv": 10,
    "stats": [
@@ -903,7 +903,7 @@
   "dex": 1,
   "info": {
    "type": "전투기",
-   "nation": "북방연합",
+   "nation": "노스 유니온",
    "star": 4,
    "lv": 10,
    "stats": [
@@ -940,7 +940,7 @@
   "dex": 1,
   "info": {
    "type": "전투기",
-   "nation": "북방연합",
+   "nation": "노스 유니온",
    "star": 4,
    "lv": 10,
    "stats": [
@@ -1028,7 +1028,7 @@
   "dex": 1,
   "info": {
    "type": "설비",
-   "nation": "철혈",
+   "nation": "메탈 블러드",
    "star": 5,
    "lv": 10,
    "stats": [
@@ -1149,7 +1149,7 @@
   "dex": 1,
   "info": {
    "type": "설비",
-   "nation": "중앵",
+   "nation": "사쿠라 엠파이어",
    "star": 5,
    "lv": 10,
    "stats": [

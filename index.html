@@ -83,7 +83,7 @@ mark{background:none;color:var(--accent)}
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="함선 이름 (한글·영어·초성)" autocomplete="off">
   </div>
-  <div class="hint">예) 뉴저지 · ㄴㅈㅈ · Musashi · 철혈 · 탱커</div>
+  <div class="hint">예) 뉴저지 · ㄴㅈㅈ · Musashi · 메탈 블러드 · 탱커</div>
 </section>
 
 <div class="tabs-wrap"><div class="tabs" id="tabs"></div></div>
@@ -139,8 +139,10 @@ function toRegex(q){
   }).join(''));
 }
 
+// 커뮤니티에서 흔히 쓰는 진영 이름으로도 검색되게
+const NICK = {'사쿠라 엠파이어':'중앵','메탈 블러드':'철혈','로열 네이비':'로열','사르데냐 엠파이어':'사디아','노스 유니온':'북방연합','이스트 글림':'동황','아이리스 리브레':'자유 아이리스'};
 const ships = window.SHIPS.map(s=>({...s,
-  key: norm(s.ko)+'|'+norm(s.en)+'|'+norm(s.nation)+'|'+norm(s.role)+'|'+norm(HULL_KO[s.code]||'')}));
+  key: norm(s.ko)+'|'+norm(s.en)+'|'+norm(s.nation)+'|'+norm(NICK[s.nation]||'')+'|'+norm(s.role)+'|'+norm(HULL_KO[s.code]||'')}));
 
 const state = {tab: new URLSearchParams(location.search).get('hull') || 'ALL', q:'', sort:'tier'};
 

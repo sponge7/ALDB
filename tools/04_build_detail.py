@@ -75,6 +75,7 @@ def skill_text(k):
 def clean(x, names):
     # {namecode:27} 은 다른 함선 이름 자리
     x = re.sub(r'\{namecode:(\d+)[^}]*\}', lambda m: names[m.group(1)]['name'].strip() if m.group(1) in names else '○○', x)
+    x = x.replace('전탄발사', '전탄 발사').replace('특수탄막', '특수 탄막').replace('철혈 진영', '메탈 블러드 진영')   # 원본 띄어쓰기가 섞여 있음
     return re.sub(r'[ \t]*\n[ \t]*', '\n', x).strip()
 
 # ---------- 스킬 아이콘 ----------

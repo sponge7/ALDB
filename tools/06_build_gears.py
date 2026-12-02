@@ -19,8 +19,8 @@ TYPE = {'Augment Module':'특수장비', 'Auxiliary':'설비', 'BB Gun':'전함 
         'CB Gun':'대순 주포', 'SS Gun':'잠수함 함포', 'Torpedo Bomber':'뇌격기', 'Dive Bomber':'폭격기', 'Fighter':'전투기', 'Seaplane':'수상기',
         'ASW Bomber':'대잠기', 'AA Gun':'대공포', 'VT Gun':'대공포 (시한 신관)', 'Torpedo':'어뢰', 'Submarine Torpedo':'잠수함 어뢰',
         'Cargo':'화물', 'Missile':'미사일', 'Depth Charge':'폭뢰', 'Sonar':'설비', 'ASW Helicopter':'대잠기'}
-NATION = {'Universal':'공용', 'Eagle Union':'이글 유니온', 'Sakura Empire':'중앵', 'Royal Navy':'로열', 'Iron Blood':'철혈', 'Iris Libre':'자유 아이리스',
-          'Vichya Dominion':'비시아', 'Northern Parliament':'북방연합', 'Sardegna Empire':'사디아', 'Dragon Empery':'동황', 'Tempesta':'템페스타',
+NATION = {'Universal':'공용', 'Eagle Union':'이글 유니온', 'Sakura Empire':'사쿠라 엠파이어', 'Royal Navy':'로열 네이비', 'Iron Blood':'메탈 블러드', 'Iris Libre':'아이리스 리브레',
+          'Vichya Dominion':'비시아', 'Northern Parliament':'노스 유니온', 'Sardegna Empire':'사르데냐 엠파이어', 'Dragon Empery':'이스트 글림', 'Tempesta':'템페스타',
           'Iris Orthodoxy':'아이리스 정교국', 'Neptunia':'넵튠 시리즈', 'Hololive':'홀로라이브', 'KizunaAI':'키즈나 아이', 'Venus Vacation':'비너스 배케이션',
           'The Idolmaster':'아이돌마스터', 'SSSS':'SSSS(그리드맨)', 'Date A Live':'데이트 어 라이브', 'Atelier Ryza':'라이자의 아틀리에', 'Senran Kagura':'섬란 카구라', 'META':'META',
           'To LOVE-Ru':'To LOVE루', 'Atelier Yumia':'유미아의 아틀리에', 'Kingdom of Tulipa':'튤리파 왕국', 'BLACK★ROCK SHOOTER':'블랙★록 슈터'}
@@ -41,9 +41,9 @@ RULES = [
   (r'Core Data \(Mo\.\)', '코어 데이터 상점 (월간)'), (r'Core Data \(Ltd\.\)', '코어 데이터 상점 (한정)'),
   (r'Core Data Exchange \((\d+)\)', r'코어 데이터 상점 (\1)'),
   (r'Core (?:Data )?(?:Exchange Shop|Exchange|Shop)|Core Data', '코어 데이터 상점'),
-  (r'Any (T\d/T?\d) Tech [Bb]ox', r'모든 \1 장비상자'), (r'Non-Ironblood (T\d/T?\d) Tech Boxes', r'철혈 제외 \1 장비상자'),
-  (r'(T\d/T?\d) Eagle Tech [Bb]ox', r'\1 이글 유니온 장비상자'), (r'(T\d/T?\d) Royal Tech [Bb]ox', r'\1 로열 장비상자'),
-  (r'(T\d/T?\d) Sakura Tech [Bb]ox', r'\1 중앵 장비상자'), (r'(T\d/T?\d) Iron ?[Bb]lood Tech [Bb]ox', r'\1 철혈 장비상자'),
+  (r'Any (T\d/T?\d) Tech [Bb]ox', r'모든 \1 장비상자'), (r'Non-Ironblood (T\d/T?\d) Tech Boxes', r'메탈 블러드 제외 \1 장비상자'),
+  (r'(T\d/T?\d) Eagle Tech [Bb]ox', r'\1 이글 유니온 장비상자'), (r'(T\d/T?\d) Royal Tech [Bb]ox', r'\1 로열 네이비 장비상자'),
+  (r'(T\d/T?\d) Sakura Tech [Bb]ox', r'\1 사쿠라 엠파이어 장비상자'), (r'(T\d/T?\d) Iron ?[Bb]lood Tech [Bb]ox', r'\1 메탈 블러드 장비상자'),
   (r'^Augmentation$', '특수장비 제작'), (r'^Gear Lab$', '장비 개발'),
   (r'Clear the Supply Line Disruption Daily|Supply Line Disruption', '일일 임무 (Supply Line Disruption)'),
   (r'Collection Reward \((.+?) (\d)(?:st|nd|rd) rank\)', r'도감 수집 보상 (\1, \2단계)'),

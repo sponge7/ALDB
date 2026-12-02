@@ -83,8 +83,10 @@ const TABS = [['전체',null],['구축포',['구축 주포']],['경순포',['경
 const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const norm = s => (s||'').toLowerCase().normalize('NFC').replace(/[\s()·.,\-"'\/]/g,'');
 const cho = s => [...s].map(c=>{const k=c.charCodeAt(0)-0xAC00; return k>=0&&k<11172 ? CHO[Math.floor(k/588)] : c;}).join('');
+// 커뮤니티에서 흔히 쓰는 진영 이름으로도 검색되게
+const NICK = {'사쿠라 엠파이어':'중앵','메탈 블러드':'철혈','로열 네이비':'로열','사르데냐 엠파이어':'사디아','노스 유니온':'북방연합','이스트 글림':'동황','아이리스 리브레':'자유 아이리스'};
 const gears = Object.entries(window.GEARS).map(([id,g])=>{
-  const key = norm(g.ko)+'|'+norm(g.en)+'|'+norm(g.nation)+'|'+norm(g.type);
+  const key = norm(g.ko)+'|'+norm(g.en)+'|'+norm(g.nation)+'|'+norm(NICK[g.nation])+'|'+norm(g.type);
   return {id, ...g, name:g.ko||g.en, key, cho:cho(norm(g.ko))};
 });
 const el = id => document.getElementById(id);

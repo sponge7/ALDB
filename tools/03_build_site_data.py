@@ -24,9 +24,9 @@ CACHE = os.path.join(ROOT, 'tools', '.cache')
 ECTL, NAMES = sys.argv[1], sys.argv[2]
 MEDIA = os.path.join(ECTL, 'static', 'media')
 
-NATION_KO = {'Universal':'공용','Eagle Union':'이글 유니온','Sakura Empire':'중앵','Royal Navy':'로열','Iron Blood':'철혈',
-  'Iris Libre':'자유 아이리스','Northern Parliament':'북방연합','Sardegna Empire':'사디아','Tempesta':'템페스타',
-  'Atelier Ryza':'라이자의 아틀리에','SSSS':'SSSS(그리드맨)','Dragon Empery':'동황','To LOVE-Ru':'To LOVE루',
+NATION_KO = {'Universal':'공용','Eagle Union':'이글 유니온','Sakura Empire':'사쿠라 엠파이어','Royal Navy':'로열 네이비','Iron Blood':'메탈 블러드',
+  'Iris Libre':'아이리스 리브레','Northern Parliament':'노스 유니온','Sardegna Empire':'사르데냐 엠파이어','Tempesta':'템페스타',
+  'Atelier Ryza':'라이자의 아틀리에','SSSS':'SSSS(그리드맨)','Dragon Empery':'이스트 글림','To LOVE-Ru':'To LOVE루',
   'Atelier Yumia':'유미아의 아틀리에','Senran Kagura':'섬란 카구라','Kingdom of Tulipa':'튤리파 왕국','Hololive':'홀로라이브',
   'KizunaAI':'키즈나 아이','Iris Orthodoxy':'아이리스 정교국','Vichya Dominion':'비시아','META':'META',
   'Venus Vacation':'비너스 배케이션','Neptunia':'넵튠 시리즈','The Idolmaster':'아이돌마스터',

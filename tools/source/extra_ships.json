@@ -3174,7 +3174,7 @@
   "ko": "그리핀",
   "en": "Griffin",
   "code": "DD",
-  "nation": "로열",
+  "nation": "로열 네이비",
   "rarity": "Elite",
   "ref": "glowworm",
   "slots": [
@@ -3540,7 +3540,7 @@
   "ko": "호스타일",
   "en": "Hostile",
   "code": "DD",
-  "nation": "로열",
+  "nation": "로열 네이비",
   "rarity": "Elite",
   "ref": "glowworm",
   "slots": [
@@ -3906,7 +3906,7 @@
   "ko": "헤이스티",
   "en": "Hasty",
   "code": "DD",
-  "nation": "로열",
+  "nation": "로열 네이비",
   "rarity": "Elite",
   "ref": "glowworm",
   "slots": [
@@ -4272,7 +4272,7 @@
   "ko": "슈퍼브",
   "en": "Superb",
   "code": "CL",
-  "nation": "로열",
+  "nation": "로열 네이비",
   "rarity": "Super Rare",
   "ref": "bayard",
   "slots": [
@@ -4483,7 +4483,7 @@
   "ko": "타이거",
   "en": "Tiger",
   "code": "CL",
-  "nation": "로열",
+  "nation": "로열 네이비",
   "rarity": "Ultra Rare",
   "ref": "yat sen",
   "slots": [
@@ -4684,7 +4684,7 @@
   "ko": "서리",
   "en": "Surrey",
   "code": "CA",
-  "nation": "로열",
+  "nation": "로열 네이비",
   "rarity": "Super Rare",
   "ref": "blücher",
   "slots": [
@@ -4960,7 +4960,7 @@
   "ko": "던컨",
   "en": "Duncan",
   "code": "BC",
-  "nation": "로열",
+  "nation": "로열 네이비",
   "rarity": "Priority",
   "ref": "amagi",
   "slots": [
@@ -5196,7 +5196,7 @@
   "ko": "아마츠카제",
   "en": "Amatsukaze",
   "code": "DD",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Super Rare",
   "ref": "glowworm",
   "slots": [
@@ -5562,7 +5562,7 @@
   "ko": "타에카제",
   "en": "Taekaze",
   "code": "DD",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Elite",
   "ref": "glowworm",
   "slots": [
@@ -5928,7 +5928,7 @@
   "ko": "후지나미",
   "en": "Fujinami",
   "code": "DD",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Super Rare",
   "ref": "glowworm",
   "slots": [
@@ -6294,7 +6294,7 @@
   "ko": "미나세",
   "en": "Minase",
   "code": "CL",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Elite",
   "ref": "bayard",
   "slots": [
@@ -6505,7 +6505,7 @@
   "ko": "키즈",
   "en": "Kizu",
   "code": "CL",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Elite",
   "ref": "bayard",
   "slots": [
@@ -6716,7 +6716,7 @@
   "ko": "나요로",
   "en": "Nayoro",
   "code": "CL",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Elite",
   "ref": "bayard",
   "slots": [
@@ -6927,7 +6927,7 @@
   "ko": "아사마",
   "en": "Asama",
   "code": "CA",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Super Rare",
   "ref": "blücher",
   "slots": [
@@ -7203,7 +7203,7 @@
   "ko": "꼬마 운젠",
   "en": "Little Unzen",
   "code": "CA",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Elite",
   "ref": "blücher",
   "slots": [
@@ -7479,7 +7479,7 @@
   "ko": "아즈치",
   "en": "Azuchi",
   "code": "BC",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Ultra Rare",
   "ref": "amagi",
   "slots": [
@@ -7715,7 +7715,7 @@
   "ko": "오미",
   "en": "Oumi",
   "code": "BB",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Super Rare",
   "ref": "alsace",
   "slots": [
@@ -7971,7 +7971,7 @@
   "ko": "꼬마 무사시",
   "en": "Little Musashi",
   "code": "BB",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Elite",
   "ref": "alsace",
   "slots": [
@@ -8227,7 +8227,7 @@
   "ko": "하쿠호",
   "en": "Hakuhou",
   "code": "CV",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Ultra Rare",
   "ref": "shinano",
   "slots": [
@@ -8578,7 +8578,7 @@
   "ko": "운류",
   "en": "Unryuu",
   "code": "CV",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Super Rare",
   "ref": "enterprise",
   "slots": [
@@ -8864,7 +8864,7 @@
   "ko": "이404",
   "en": "I-404",
   "code": "SSV",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Ultra Rare",
   "ref": "i-13",
   "slots": [
@@ -8980,7 +8980,7 @@
   "ko": "이14",
   "en": "I-14",
   "code": "SSV",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Super Rare",
   "ref": "i-13",
   "slots": [
@@ -9096,7 +9096,7 @@
   "ko": "타카하시",
   "en": "Takahashi",
   "code": "CL",
-  "nation": "중앵",
+  "nation": "사쿠라 엠파이어",
   "rarity": "Priority",
   "ref": "bayard",
   "slots": [
@@ -9307,7 +9307,7 @@
   "ko": "Z14",
   "en": "Z14",
   "code": "DD",
-  "nation": "철혈",
+  "nation": "메탈 블러드",
   "rarity": "Elite",
   "ref": "glowworm",
   "slots": [
@@ -9673,7 +9673,7 @@
   "ko": "Z15",
   "en": "Z15",
   "code": "DD",
-  "nation": "철혈",
+  "nation": "메탈 블러드",
   "rarity": "Elite",
   "ref": "glowworm",
   "slots": [
@@ -10039,7 +10039,7 @@
   "ko": "프린츠 모리츠",
   "en": "Prinz Moritz",
   "code": "CA",
-  "nation": "철혈",
+  "nation": "메탈 블러드",
   "rarity": "Super Rare",
   "ref": "admiral graf spee",
   "slots": [
@@ -10325,7 +10325,7 @@
   "ko": "괴츠 폰 베를리힝겐",
   "en": "Götz von Berlichingen",
   "code": "BB",
-  "nation": "철혈",
+  "nation": "메탈 블러드",
   "rarity": "Ultra Rare",
   "ref": "alsace",
   "slots": [
@@ -10581,7 +10581,7 @@
   "ko": "U-2501",
   "en": "U-2501",
   "code": "SS",
-  "nation": "철혈",
+  "nation": "메탈 블러드",
   "rarity": "Ultra Rare",
   "ref": "u-47",
   "slots": [
@@ -10687,7 +10687,7 @@
   "ko": "막스 임멜만",
   "en": "Max Immelmann",
   "code": "CV",
-  "nation": "철혈",
+  "nation": "메탈 블러드",
   "rarity": "Decisive",
   "ref": "enterprise",
   "slots": [
@@ -11033,7 +11033,7 @@
   "ko": "하이처우",
   "en": "Hai Chou",
   "code": "CL",
-  "nation": "동황",
+  "nation": "이스트 글림",
   "rarity": "Elite",
   "ref": "chao ho",
   "slots": [
@@ -11269,7 +11269,7 @@
   "ko": "장우",
   "en": "Chang Wu",
   "code": "CA",
-  "nation": "동황",
+  "nation": "이스트 글림",
   "rarity": "Super Rare",
   "ref": "chien wu",
   "slots": [
@@ -11545,7 +11545,7 @@
   "ko": "우골리노 비발디",
   "en": "Ugolino Vivaldi",
   "code": "DD",
-  "nation": "사디아",
+  "nation": "사르데냐 엠파이어",
   "rarity": "Elite",
   "ref": "glowworm",
   "slots": [
@@ -11911,7 +11911,7 @@
   "ko": "알베르토 디 주사노",
   "en": "Alberto di Giussano",
   "code": "CL",
-  "nation": "사디아",
+  "nation": "사르데냐 엠파이어",
   "rarity": "Elite",
   "ref": "bayard",
   "slots": [
@@ -12122,7 +12122,7 @@
   "ko": "프란체스코 카라치올로",
   "en": "Francesco Caracciolo",
   "code": "BB",
-  "nation": "사디아",
+  "nation": "사르데냐 엠파이어",
   "rarity": "Super Rare",
   "ref": "alsace",
   "slots": [
@@ -12378,7 +12378,7 @@
   "ko": "오조르노이",
   "en": "Ozornoy",
   "code": "DD",
-  "nation": "북방연합",
+  "nation": "노스 유니온",
   "rarity": "Super Rare",
   "ref": "glowworm",
   "slots": [
@@ -12744,7 +12744,7 @@
   "ko": "크라스늬 캅카스",
   "en": "Krasny Kavkaz",
   "code": "CL",
-  "nation": "북방연합",
+  "nation": "노스 유니온",
   "rarity": "Elite",
   "ref": "bayard",
   "slots": [
@@ -12955,7 +12955,7 @@
   "ko": "바가티르",
   "en": "Bogatyr",
   "code": "CL",
-  "nation": "북방연합",
+  "nation": "노스 유니온",
   "rarity": "Elite",
   "ref": "bayard",
   "slots": [
@@ -13166,7 +13166,7 @@
   "ko": "모스크바",
   "en": "Moskva",
   "code": "CA",
-  "nation": "북방연합",
+  "nation": "노스 유니온",
   "rarity": "Ultra Rare",
   "ref": "northampton ii",
   "slots": [
@@ -13447,7 +13447,7 @@
   "ko": "랑트레피드",
   "en": "L'Intrépide",
   "code": "DD",
-  "nation": "자유 아이리스",
+  "nation": "아이리스 리브레",
   "rarity": "Elite",
   "ref": "glowworm",
   "slots": [
@@ -13813,7 +13813,7 @@
   "ko": "아로망슈",
   "en": "Arromanches",
   "code": "CVL",
-  "nation": "자유 아이리스",
+  "nation": "아이리스 리브레",
   "rarity": "Super Rare",
   "ref": "theseus",
   "slots": [
@@ -14099,7 +14099,7 @@
   "ko": "셰르부르",
   "en": "Cherbourg",
   "code": "CB",
-  "nation": "자유 아이리스",
+  "nation": "아이리스 리브레",
   "rarity": "Super Rare",
   "ref": "kronshtadt",
   "slots": [
@@ -14320,7 +14320,7 @@
   "ko": "오라주",
   "en": "Orage",
   "code": "DD",
-  "nation": "자유 아이리스",
+  "nation": "아이리스 리브레",
   "rarity": "Priority",
   "ref": "glowworm",
   "slots": [
