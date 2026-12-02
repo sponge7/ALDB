@@ -92,7 +92,7 @@ function slotHtml(sl){
 }
 if(s){
   document.title = `${s.ko} - ALDB`;
-  // 의견 칸(.body)은 일부러 비워 둠
+  // 평가 칸(.body)은 일부러 비워 둠
   view.innerHTML = `
     <div class="ship">
       <img src="img/ships/${s.id}.png" alt="${s.ko}">
@@ -102,7 +102,7 @@ if(s){
       <details class="panel fold" open><summary><h2>스킬 <small>수치는 Lv.1~Lv.10</small></h2></summary><div id="skills"></div></details>
       <details class="panel fold" open><summary><h2>추천 장비</h2></summary><div id="gear"></div></details>
     </div>
-    <section class="panel opinion"><h2>내 의견</h2><div class="body"></div></section>`;
+    <section class="panel opinion"><h2>평가</h2><div class="body"></div></section>`;
   // 함선별 파일만 골라 읽음. fetch 대신 script 태그라서 더블클릭으로 열어도 동작
   const js = document.createElement('script');
   js.src = `data/ship/${s.id}.js`;
