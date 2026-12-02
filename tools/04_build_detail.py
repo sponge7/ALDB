@@ -131,24 +131,31 @@ def icons_by_id(ids):
     paths = {b: os.path.join(D, n + '.png') for b, n in files.items()}
     return {b: p for b, p in paths.items() if os.path.exists(p)}
 
-def build_skills(site):
-    sk, ske, names, tp, kr, en = (fetch(n) for n in ['kr_skills.json', 'en_skills.json', 'kr_name_code.json', 'kr_template.json', 'kr_stats.json', 'en_stats.json'])
-    icons, used, lack, total = Icons(), set(), [], 0
-    if not icons.path: print('!! 스킬 아이콘 없음 → download_skill_icons.py 먼저 실행')
+def game_groups(tp, kr, en):
     best, by_en, by_ko = {}, defaultdict(set), defaultdict(set)
     for i, t in tp.items():
         g = t['group_type']
         if int(i) // 10 != g: continue   # 플레이어용 함선은 id = group_type + 돌파 단계 한 자리, 나머지는 NPC
         if g not in best or int(i) > int(best[g]): best[g] = i
         if i in en: by_en[norm_en(en[i]['name'])].add(g)
-        if i in kr: by_ko[kr[i]['name'].strip()].add(g)
+        if i in kr: by_ko[' '.join(kr[i]['name'].split())].add(g)
+    return best, by_en, by_ko
+
+def match_group(s, tp, best, by_en, by_ko):
+    if s['id'] in MANUAL_GROUP: return {MANUAL_GROUP[s['id']]}
+    a, b = by_en[norm_en(s['en'])], by_ko[s['ko']]
+    c = (a & b) or a or b
+    if len(c) > 1: c = {g for g in c if s['code'] in TYPE_CODE.get(tp[best[g]]['type'], ())} or c
+    return c
+
+def build_skills(site):
+    sk, ske, names, tp, kr, en = (fetch(n) for n in ['kr_skills.json', 'en_skills.json', 'kr_name_code.json', 'kr_template.json', 'kr_stats.json', 'en_stats.json'])
+    icons, used, lack, total = Icons(), set(), [], 0
+    if not icons.path: print('!! 스킬 아이콘 없음 → download_skill_icons.py 먼저 실행')
+    best, by_en, by_ko = game_groups(tp, kr, en)
     res, none, multi, odd = {}, [], [], []
     for s in site:
-        if s['id'] in MANUAL_GROUP: c = {MANUAL_GROUP[s['id']]}
-        else:
-            a, b = by_en[norm_en(s['en'])], by_ko[s['ko']]
-            c = (a & b) or a or b
-            if len(c) > 1: c = {g for g in c if s['code'] in TYPE_CODE.get(tp[best[g]]['type'], ())} or c
+        c = match_group(s, tp, best, by_en, by_ko)
         if not c: none.append((s['id'], s['ko'])); continue
         if len(c) > 1: multi.append((s['id'], sorted(c))); continue
         t = tp[best[next(iter(c))]]
@@ -217,6 +224,8 @@ def main():
     ko = {**gear_names_ko(), **official_names(gears)}   # 게임 공식명 우선, 없으면 엑셀 이름
     tips = {k.strip(): v for k, v in load('tools', 'source', 'tr_tips.json').items()}
     idmap = load('data', 'id_map.json')
+    if os.path.exists(os.path.join(ROOT, 'tools', 'source', 'extra_ships.json')):   # 05_add_missing.py 결과
+        ships += [{**x, 'generic': 1} for x in load('tools', 'source', 'extra_ships.json')]
     skills = build_skills(load('data', 'ships.json'))
     out = os.path.join(ROOT, 'data', 'ship'); os.makedirs(out, exist_ok=True)
     miss, types = set(), set()
@@ -231,7 +240,7 @@ def main():
                               **({'ko': ko[i['gear']]} if i['gear'] in ko else {}), 'tip': tips.get(tip, tip)})
             types.add(type_ko(sl['type']))
             slots.append({'type': type_ko(sl['type']), 'items': items})
-        txt = json.dumps({'skills': skills.get(idmap[s['id']], []), 'slots': slots}, ensure_ascii=False, separators=(',', ':'))
+        txt = json.dumps({**({'generic': 1} if s.get('generic') else {}), 'skills': skills.get(idmap[s['id']], []), 'slots': slots}, ensure_ascii=False, separators=(',', ':'))
         with open(os.path.join(out, idmap[s['id']] + '.js'), 'w', encoding='utf-8') as f: f.write('window.DETAIL=' + txt + ';')
     print(f'함선 {len(ships)}')
     if miss: print('!! 번역 없는 팁 → 영문으로 둠:', sorted(miss))

@@ -96,7 +96,7 @@ if(s){
   view.innerHTML = `
     <div class="ship">
       <img src="img/ships/${s.id}.png" alt="${s.ko}">
-      <div><h1>${s.ko}</h1><p>${s.en}</p><p>${[s.tier+' 티어', s.code, s.nation, s.role].filter(Boolean).join(' · ')}</p></div>
+      <div><h1>${s.ko}</h1><p>${s.en}</p><p>${[s.tier==='미정' ? '티어 미정' : s.tier+' 티어', s.code, s.nation, s.role].filter(Boolean).join(' · ')}</p></div>
     </div>
     <div class="cols">
       <details class="panel fold" open><summary><h2>스킬 <small>수치는 Lv.1~Lv.10</small></h2></summary><div id="skills"></div></details>
@@ -108,7 +108,7 @@ if(s){
   js.src = `data/ship/${s.id}.js`;
   js.onload = ()=>{
     document.getElementById('skills').innerHTML = window.DETAIL.skills.map(skillHtml).join('') || '<p class="none">스킬 정보 없음</p>';
-    document.getElementById('gear').innerHTML = window.DETAIL.slots.map(slotHtml).join('');
+    document.getElementById('gear').innerHTML = (window.DETAIL.generic ? '<p class="none">ECTL에 이 함선의 개별 추천이 없어, 같은 함종의 일반적인 추천을 보여줍니다.</p>' : '') + window.DETAIL.slots.map(slotHtml).join('');
   };
   js.onerror = ()=>{ document.getElementById('gear').textContent = '스킬·장비 데이터를 불러오지 못했어요.'; };
   document.body.append(js);
