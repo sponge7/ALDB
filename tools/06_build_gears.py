@@ -10,6 +10,8 @@ import importlib.util, json, os, re, sys
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import weapons as wp
 spec = importlib.util.spec_from_file_location('detail', os.path.join(HERE, '04_build_detail.py'))
 d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d)
 
@@ -128,11 +130,18 @@ def main():
         for label, k, x in (('탄종', 'Ammo', ammo), ('탄도', 'Characteristic', char if char != ammo else None)):
             if x: st.append([label, x])
             elif val(k) and not (k == 'Characteristic' and char): odd.add((label, v[k]))
-        add('대미지 보정', 'Coef', 'CoefMax', '%')
+        eid = wp.find(v['BaseID'], v['Image'], [ko.get(g)]) if not aug else None
+        known = eid and wp.at(eid, 0).get('weapon_id') and wp.full(wp.W, wp.at(eid, 0)['weapon_id'][0])
+        if known and val('Coef'): st.append(wp.coef_row(eid))   # ECTL의 CoefMax는 +10강이 아니라 최고 강화 값이라 게임 데이터를 씀
         if val('ArmorModL'): st.append(['장갑별 효율', f"경장갑 {num(v['ArmorModL'])}% · 중형장갑 {num(v['ArmorModM'])}% · 중장갑 {num(v['ArmorModH'])}%"])
         if val('WepRange'): st.append(['사거리', (num(v['WepRangeMin']) + '~' if val('WepRangeMin') else '') + num(v['WepRange'])])
         add('발사각', 'Angle', None, '°'); add('탄 퍼짐', 'Spread'); add('탄속', 'ProjSpeed'); add('폭발 범위', 'AoE')
-        add('기체 내구', 'PlaneHP', 'PlaneHPMax'); add('기체 속도', 'PlaneSpeed'); add('충돌 대미지', 'CrashDamage')
+        add('기체 내구', 'PlaneHP', 'PlaneHPMax'); add('기체 속도', 'PlaneSpeed'); 
+        # 표기 대미지 → DPS. 충돌(CrashDamage)은 무장 딜로 오해하기 쉬워 이름을 바꾸고 맨 아래에 둠
+        if known and plane: st += wp.plane_rows(eid)
+        elif known and val('Damage'):
+            st += wp.gun_rows(eid, float(val('VolleyTime') or 0), [v[k] for k in ('ArmorModL', 'ArmorModM', 'ArmorModH')] if val('ArmorModL') else None)
+        if val('CrashDamage'): st.append(['몸통박치기 피해', f"{num(v['CrashDamage'])} (무장 딜과 별개)"])
 
         fx = []
         if aug:
@@ -156,7 +165,7 @@ def main():
         for k, t in (('Type', TYPE), ('Nationality', NATION)):
             if v[k] not in t: odd.add((k, v[k]))
         out[g] = {'type': TYPE.get(v['Type'], v['Type']), 'nation': NATION.get(v['Nationality'], v['Nationality']), 'star': v['Stars'],
-                  'stats': st, 'fx': fx, 'get': get}
+                  'lv': wp.levels(eid)[0] or 10 if known else 10, 'stats': st, 'fx': fx, 'get': get}
 
     p = os.path.join(d.ROOT, 'tools', 'source', 'new_gears.json')   # 07_new_gears.py 결과
     if os.path.exists(p): out.update({x['id']: x['info'] for x in json.load(open(p, encoding='utf-8'))})

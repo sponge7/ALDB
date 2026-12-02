@@ -8,6 +8,8 @@ import importlib.util, json, os, sys, urllib.request
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import weapons as wp
 def mod(name, file):
     s = importlib.util.spec_from_file_location(name, os.path.join(HERE, file)); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 d, lua = mod('detail', '04_build_detail.py'), mod('lua', '00_update_game_data.py')
@@ -33,11 +35,17 @@ def main():
                     st.append([ATTR.get(a, a), f'{v}' if str(w) == str(v) else f'{v} → {w}'])
             if e.get('damage'): st.append(['대미지', f"{e['damage']} → {top.get('damage') or e['damage']}".replace(' x ', '×')])
             if e.get('speciality') and not str(e['speciality']).startswith('<') and e['speciality'] != '없음': st.append(['특성', e['speciality']])
+            w0, w1 = (wp.full(wp.W, wp.at(i, l)['weapon_id'][0]) for l in (0, wp.levels(i)[0]))
+            plane = e['type'] in (7, 8, 9, 12, 15)
+            st.append(['출격 간격' if plane else '발사 간격', f"{wp.num(wp.seconds(w0['reload_max']))} → {wp.num(wp.seconds(w1['reload_max']))}초"])
+            if plane: st += wp.plane_rows(i)
+            else: st += [wp.coef_row(i), ['사거리', (f"{w0['min_range']}~" if w0.get('min_range') else '') + str(w0['range'])], ['발사각', f"{w0['angle']}°"]] + wp.gun_rows(i)
+            if e['type'] <= 4: st[-1][1] += ' (연사 시간 자료가 없어 실제보다 높을 수 있음)'
             fx = [{'name': d.clean(sk[str(x[0])]['name'], names), 'desc': d.clean(d.skill_text(sk[str(x[0])]), names)}
                   for x in e.get('skill_id') or [] if str(x[0]) in sk]
             gid = f'new_{ic}'
             out.append({'id': gid, 'ko': ' '.join(e['name'].split()), 'kind': e['type'], 'ships': sorted(set(e['part_main']) | set(e['part_sub'])),
-                        'get': get, 'info': {'type': TYPE[e['type']], 'nation': NATION[e['nationality']], 'star': e['rarity'], 'stats': st, 'fx': fx, 'get': [get]}})
+                        'get': get, 'info': {'type': TYPE[e['type']], 'nation': NATION[e['nationality']], 'star': e['rarity'], 'lv': 10, 'stats': st, 'fx': fx, 'get': [get]}})
             p = os.path.join(d.ROOT, 'img', 'gears', gid + '.png')
             if not os.path.exists(p):
                 data = urllib.request.urlopen(f'{d.FERNANDO}images/equipment/{ic}.png', timeout=60).read()
