@@ -40,6 +40,13 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 .slot h3{margin:0 0 2px;font-size:13px;color:var(--accent)}
 .rank{display:inline-block;min-width:18px;margin-right:6px;padding:0 4px;border-radius:5px;background:var(--line);font-size:11px;line-height:18px;text-align:center}
 summary{padding:8px 0;font-size:13px;color:var(--sub);cursor:pointer}
+/* 스킬·추천 장비 패널: 제목 줄 전체를 누르면 접힘 */
+.fold>summary{display:flex;align-items:center;justify-content:space-between;margin:-16px;padding:16px;color:var(--text);list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{margin:0}
+.fold>summary::after{content:"펼치기 ▼";flex:none;font-size:12px;color:var(--sub)}
+.fold[open]>summary{margin-bottom:-4px}
+.fold[open]>summary::after{content:"접기 ▲"}
 .opinion .body{min-height:160px;line-height:1.7;white-space:pre-wrap}
 .none{margin:6px 0;font-size:13px;color:var(--sub)}
 footer{border-top:1px solid var(--line);padding:24px 20px;font-size:12px;color:var(--sub);text-align:center;line-height:1.7}
@@ -92,8 +99,8 @@ if(s){
       <div><h1>${s.ko}</h1><p>${s.en}</p><p>${[s.tier+' 티어', s.code, s.nation, s.role].filter(Boolean).join(' · ')}</p></div>
     </div>
     <div class="cols">
-      <section class="panel"><h2>스킬 <small>수치는 Lv.1~Lv.10</small></h2><div id="skills"></div></section>
-      <section class="panel"><h2>추천 장비</h2><div id="gear"></div></section>
+      <details class="panel fold" open><summary><h2>스킬 <small>수치는 Lv.1~Lv.10</small></h2></summary><div id="skills"></div></details>
+      <details class="panel fold" open><summary><h2>추천 장비</h2></summary><div id="gear"></div></details>
     </div>
     <section class="panel opinion"><h2>내 의견</h2><div class="body"></div></section>`;
   // 함선별 파일만 골라 읽음. fetch 대신 script 태그라서 더블클릭으로 열어도 동작
