@@ -1,0 +1,167 @@
+"""장비 상세 데이터 생성: data/gears.js  (window.GEARS = {장비 id: {...}})
+
+입력: tools/source/gears.json (ECTL: 스펙·획득처), 게임 데이터(tools/.cache: 장비 효과 한국어)
+사용법: python tools/06_build_gears.py   (04 다음에 실행)
+- 스펙의 왼쪽 값은 강화 전, 오른쪽 값은 +10강
+- 획득처의 이벤트 이름은 한국 서버 공식 명칭을 확인할 수 없어 영어 그대로 둠
+국내 가이드(엑셀)의 파밍 글은 쓰지 않음.
+"""
+import importlib.util, json, os, re, sys
+
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__))
+spec = importlib.util.spec_from_file_location('detail', os.path.join(HERE, '04_build_detail.py'))
+d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d)
+
+TYPE = {'Augment Module':'증강', 'Auxiliary':'설비', 'BB Gun':'전함 주포', 'DD Gun':'구축 주포', 'CA Gun':'중순 주포', 'CL Gun':'경순 주포',
+        'CB Gun':'대순 주포', 'SS Gun':'잠수함 함포', 'Torpedo Bomber':'뇌격기', 'Dive Bomber':'폭격기', 'Fighter':'전투기', 'Seaplane':'수상기',
+        'ASW Bomber':'대잠기', 'AA Gun':'대공포', 'VT Gun':'대공포 (시한 신관)', 'Torpedo':'어뢰', 'Submarine Torpedo':'잠수함 어뢰',
+        'Cargo':'화물', 'Missile':'미사일', 'Depth Charge':'폭뢰'}
+NATION = {'Universal':'공용', 'Eagle Union':'이글 유니온', 'Sakura Empire':'중앵', 'Royal Navy':'로열', 'Iron Blood':'철혈', 'Iris Libre':'자유 아이리스',
+          'Vichya Dominion':'비시아', 'Northern Parliament':'북방연합', 'Sardegna Empire':'사디아', 'Dragon Empery':'동황', 'Tempesta':'템페스타',
+          'Iris Orthodoxy':'아이리스 정교국', 'Neptunia':'넵튠 시리즈', 'Hololive':'홀로라이브', 'KizunaAI':'키즈나 아이', 'Venus Vacation':'비너스 배케이션',
+          'The Idolmaster':'아이돌마스터', 'SSSS':'SSSS(그리드맨)', 'Atelier Ryza':'라이자의 아틀리에', 'Senran Kagura':'섬란 카구라', 'META':'META',
+          'To LOVE-Ru':'To LOVE루', 'Atelier Yumia':'유미아의 아틀리에', 'Kingdom of Tulipa':'튤리파 왕국', 'BLACK★ROCK SHOOTER':'블랙★록 슈터'}
+AMMO = {'HE':'고폭탄', 'AP':'철갑탄', 'AP*':'철갑탄', 'APM':'철갑탄', 'Normal':'통상탄', 'SAP':'반철갑탄', 'Acoustic Homing':'음향 유도', 'Sanshikidan':'삼식탄'}
+CHAR = {'Lock-On':'조준', 'Bracketing':'협차 사격', 'Normal':'일반', 'Acoustic Homing':'음향 유도', 'Guided':'유도', 'Scattershot':'산탄', 'Barrage':'탄막'}
+# (이름, 기본 키, +10강 키, 단위)
+STATS = [('내구','Health','HealthMax',''), ('포격','Firepower','FPMax',''), ('뇌장','Torpedo','TorpMax',''), ('항공','Aviation','AvMax',''),
+         ('대공','AA','AAMax',''), ('장전','Reload','ReloadMax',''), ('명중','Acc','AccMax',''), ('기동','Evasion','EvasionMax',''),
+         ('대잠','ASW','ASWMax',''), ('행운','Luck','LuckMax',''), ('항속','Spd','SpdMax',''), ('산소','Oxygen','OxygenMax','')]
+
+# 획득처 문구: 위에서부터 차례로 적용
+RULES = [
+  (r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1'), (r'\S*px\|link=\|', ''), ('‎', ''), (r'\s*\n\s*', ' '),
+  (r'Blueprints can (?:also )?be (?:obtained|acquired) through Research', '설계도는 장비 연구에서도 획득'),
+  (r'(?:Acquired through )?[Rr]esearch (?:only )?\(all series\)', '장비 연구 (전 시즌)'),
+  (r'(?:Acquired through )?[Rr]esearch (?:only )?\([Ss]eries ([\d/]+)\)', r'장비 연구 (\1기)'),
+  (r'(?:or )?(?:the )?Prototype Shop \(limited to 50 blueprints total\)', '/ 시제품 상점 (설계도 총 50장 한정)'),
+  (r'Core Data \(Mo\.\)', '코어 데이터 상점 (월간)'), (r'Core Data \(Ltd\.\)', '코어 데이터 상점 (한정)'),
+  (r'Core Data Exchange \((\d+)\)', r'코어 데이터 상점 (\1)'),
+  (r'Core (?:Data )?(?:Exchange Shop|Exchange|Shop)|Core Data', '코어 데이터 상점'),
+  (r'Any (T\d/T?\d) Tech [Bb]ox', r'모든 \1 장비상자'), (r'Non-Ironblood (T\d/T?\d) Tech Boxes', r'철혈 제외 \1 장비상자'),
+  (r'(T\d/T?\d) Eagle Tech [Bb]ox', r'\1 이글 유니온 장비상자'), (r'(T\d/T?\d) Royal Tech [Bb]ox', r'\1 로열 장비상자'),
+  (r'(T\d/T?\d) Sakura Tech [Bb]ox', r'\1 중앵 장비상자'), (r'(T\d/T?\d) Iron ?[Bb]lood Tech [Bb]ox', r'\1 철혈 장비상자'),
+  (r'^Augmentation$', '증강 장비 제작'), (r'^Gear Lab$', '장비 개발'),
+  (r'Clear the Supply Line Disruption Daily|Supply Line Disruption', '일일 임무 (Supply Line Disruption)'),
+  (r'Collection Reward \((.+?) (\d)(?:st|nd|rd) rank\)', r'도감 수집 보상 (\1, \2단계)'),
+  (r'Stock equipment on ', '기본 장착 장비: '),
+  (r'(?:Milestone [Rr]eward|Reward|Drop) from ', ''), (r'\s*(?:Point Accumulation|individual point) [Rr]eward| Milestones? ?[Rr]ewards?| Point milestonereward| Milestones?\b', ' (포인트 보상)'),
+  (r'\s*[Ee]vent ?[Ss]hops?', ' (이벤트 상점)'), (r'\s*[Mm]ission [Rr]eward| Missions\b', ' (임무 보상)'), (r'\s*(?:event shop and )?map drop', ' (해역 드롭)'),
+  (r' [Ee]vent reward| reward\b| Special Reward', ' (이벤트 보상)'), (r'Blueprints', '설계도'), (r'[Aa]cquired through ', ''),
+  (r'\s+', ' '),
+]
+# 규칙으로는 문장이 깨지는 것: 이 글자로 시작하면(링크 표시를 뗀 원문 기준) 통째로 바꿈
+MANUAL = {
+  'Available as Point Accumulation reward during': 'Looking Glass of Fact and Fiction (포인트 보상)',
+  'Available from Empyreal Tragicomedy event shop': 'Empyreal Tragicomedy (이벤트 상점, 1000)',
+  'Available in Daedalian Hymn': 'Daedalian Hymn (이벤트 상점, D3·SP 드롭), Virtual Tower SP4, Interlude of Illusions HT3·SP',
+  'Available through map drop blueprints during Visitors': 'Visitors Dyed in Red 본편·복각 (해역 드롭, 설계도). 설계도는 장비 연구에서도 획득',
+  'Drop and event shop in Skybound Oratorio': 'Skybound Oratorio (드롭, 이벤트 상점)',
+  'Iris of Light and Dark (D2)': 'Iris of Light and Dark (D2, 이벤트 상점), Skybound Oratorio (D1), Universe in Unison (μSP)',
+  'Iris of the Light and the Dark D3': 'Iris of Light and Dark (D3, 이벤트 상점), Crescendo of Polaris SP5, Skybound Oratorio (SP, 이벤트 상점), 코어 데이터 상점 (설계도)',
+  'Northern Overture and Khorovod': "Northern Overture·Khorovod of Dawn's Rime (이벤트 상점), Frostfall (포인트 보상, TS3·SP 드롭은 설계도), 코어 데이터 상점",
+  'Northern Overture event shop and map drop': "Northern Overture (이벤트 상점, 해역 드롭), Khorovod of Dawn's Rime (해역 드롭), 코어 데이터 상점",
+  'Tempesta and the Fountain of Youth event shop, T6': 'Tempesta and the Fountain of Youth (이벤트 상점, T6·SP 드롭, 만쥬 현상금), Tempesta and the Sleeping Sea (이벤트 상점, T6·SP 드롭)',
+  'Acquired through Research (Series 2), Tower': '장비 연구 (2기), Tower of Transcendence D3 (해역 드롭)',
+  'Acquired through Research (all series), Mirror': '장비 연구 (전 시즌), Mirror Involution, Abyssal Refrain D3 (해역 드롭)',
+  'Core Data (Ltd.), "Decryption"': '코어 데이터 상점 (한정), Northern Overture "Decryption" 이벤트',
+  'Core Data (Ltd.), Silver Archives': '코어 데이터 상점 (한정), Silver Archives (7일차 보상)',
+  'Complete Round 7 of Butt Battle': 'Butt Battle 7라운드 클리어',
+  'Visitors Dyed in Red (D3), and': 'Visitors Dyed in Red (D3), Universe in Unison (SP5). 설계도는 장비 연구에서도 획득',
+  'Acquired through Angel of the Iris, Research': 'Angel of the Iris, 장비 연구',
+  'Clear the Supply Line Disruption Daily': '일일 임무 (Supply Line Disruption)',
+}
+def place(x):
+    raw = re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1', x).strip()
+    for a, b in MANUAL.items():
+        if raw.startswith(a): return b
+    # "Drop from X, Y" → "X (드롭), Y"
+    for a, b in (('Drop from', '드롭'), ('Milestone reward from', '포인트 보상'), ('Reward from', '이벤트 보상')):
+        raw = re.sub(a + r' +([^,.]+)', lambda m: f'{m.group(1).strip()} ({b})', raw)
+    for a, b in RULES: raw = re.sub(a, b, raw)
+    return raw.replace('Map Drop (D3)', '해역 드롭 (D3)').replace(' Exchange', ' (교환 상점)').replace(' Rerun Shop', ' 복각 (이벤트 상점)').replace(' Rerun', ' 복각').replace(' Shop', ' (이벤트 상점)').replace(' points gacha', ' 포인트 뽑기').strip(' .')
+
+def kind(x, table):
+    """탄종의 세부 기호(HE*, AP+ 등)는 큰 분류로 묶음"""
+    if x in table: return table[x]
+    for a, b in (('Normal', '통상탄'), ('HE', '고폭탄'), ('AP', '철갑탄'), ('Acoustic', '음향 유도'), ('Magnetic', '자기 유도'), ('Oxygen', '산소 어뢰')):
+        if str(x).startswith(a): return b
+
+def num(x): return f'{x:g}' if isinstance(x, (int, float)) else str(x)
+def packed(x):
+    """증강 스탯은 '값*1000 + 무작위 추가치'로 들어 있음: 17005 → 17~22"""
+    a, r = divmod(int(x), 1000)
+    return f'{a}~{a + r}' if r and a else num(a or r)
+
+def main():
+    gears = d.load('tools', 'source', 'gears.json')
+    ko = {**d.gear_names_ko(), **d.official_names(gears)}
+    by_name = {v['Name']: ko.get(g) for g, v in gears.items()}
+    eq, sp, sk, names = (d.fetch(n) for n in ['kr_equip.json', 'kr_spweapon.json', 'kr_skills.json', 'kr_name_code.json'])
+    sp_icon = {}
+    for i, w in sp.items():   # 같은 아이콘 중 가장 낮은 단계에서 시작
+        if w.get('icon') and w.get('level') == 1 or w.get('icon') and str(w['icon']) not in sp_icon: sp_icon.setdefault(str(w['icon']), i)
+    def effect(i):
+        k = sk.get(str(i))
+        return k and {'name': d.clean(k['name'], names), 'desc': d.clean(d.skill_text(k), names)}
+
+    out, odd, no_get = {}, set(), []
+    for g, v in gears.items():
+        aug = v['Type'] == 'Augment Module'
+        fmt = packed if aug else num
+        val = lambda k: v.get(k) if v.get(k) not in (None, '', 0, '0') else None
+        st = []
+        def add(label, a, b=None, unit='', f=num):
+            a, b = val(a), val(b) if b else None
+            if a is None and b is None: return
+            a = '0' if a is None else f(a)
+            st.append([label, a + unit if b is None or f(b) == a else f'{a} → {f(b)}{unit}'])
+        for label, a, b, u in STATS: add(label, a, b, u, fmt)
+        add('대미지', 'Damage', 'DamageMax')
+        if val('Shells'): st.append(['발사 수', f"{num(v['Shells'])}발" + (f" × {num(v['Salvoes'])}회" if val('Salvoes') else '')])
+        elif val('Number'): st.append(['발사 수', f"{num(v['Number'])}발"])
+        plane = 'Bomber' in v['Type'] or v['Type'] in ('Fighter', 'Seaplane')
+        add('출격 간격' if plane else '발사 간격', 'RoF', 'RoFMax', '초')
+        ammo, char = (kind(v[k], t) if val(k) else None for k, t in (('Ammo', AMMO), ('Characteristic', CHAR)))
+        if 'Torpedo' == v['Type'] and ammo == '통상탄': ammo = '일반 어뢰'
+        for label, k, x in (('탄종', 'Ammo', ammo), ('탄도', 'Characteristic', char if char != ammo else None)):
+            if x: st.append([label, x])
+            elif val(k) and not (k == 'Characteristic' and char): odd.add((label, v[k]))
+        add('대미지 보정', 'Coef', 'CoefMax', '%')
+        if val('ArmorModL'): st.append(['장갑별 효율', f"경장갑 {num(v['ArmorModL'])}% · 중형장갑 {num(v['ArmorModM'])}% · 중장갑 {num(v['ArmorModH'])}%"])
+        if val('WepRange'): st.append(['사거리', (num(v['WepRangeMin']) + '~' if val('WepRangeMin') else '') + num(v['WepRange'])])
+        add('발사각', 'Angle', None, '°'); add('탄 퍼짐', 'Spread'); add('탄속', 'ProjSpeed'); add('폭발 범위', 'AoE')
+        add('기체 내구', 'PlaneHP', 'PlaneHPMax'); add('기체 속도', 'PlaneSpeed'); add('충돌 대미지', 'CrashDamage')
+
+        fx = []
+        if aug:
+            m = re.search(r'\d+', str(v['Image']))
+            w = sp.get(sp_icon.get(m.group())) if m else None
+            while w and w.get('next') and str(w['next']) in sp: w = sp[str(w['next'])]   # 최종 강화 단계
+            if w:
+                ids = [w.get('effect_id') or w.get('effect_id_display')] + [x[1] for x in w.get('skill_upgrade') or []]
+                fx = [e for e in map(effect, dict.fromkeys(ids)) if e]
+        else:
+            e = eq.get(str(v['BaseID'])) or {}
+            fx = [x for x in (effect(i[0] if isinstance(i, list) else i) for i in e.get('skill_id') or []) if x]
+
+        get = []
+        if v.get('DropLocation'): get.append(place(v['DropLocation']))
+        if v.get('LabFrom'):
+            parts = [re.sub(r'#.*', '', p[0]).replace('_', ' ') if not p[1] else p[1] for p in re.findall(r'\[\[([^\]|]*)\|?([^\]]*)\]\]', v['LabFrom'])]
+            parts = [by_name.get(p.strip()) or p.strip() for p in dict.fromkeys(parts)]
+            if parts: get.append('장비 개발 (재료: ' + ', '.join(parts) + ')')
+        if not get: no_get.append(ko.get(g) or v['Name'])
+        for k, t in (('Type', TYPE), ('Nationality', NATION)):
+            if v[k] not in t: odd.add((k, v[k]))
+        out[g] = {'type': TYPE.get(v['Type'], v['Type']), 'nation': NATION.get(v['Nationality'], v['Nationality']), 'star': v['Stars'],
+                  'stats': st, 'fx': fx, 'get': get}
+
+    txt = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
+    open(os.path.join(d.ROOT, 'data', 'gears.js'), 'w', encoding='utf-8').write('window.GEARS=' + txt + ';')
+    print(f'장비 {len(out)} · {len(txt.encode()) // 1024}KB · 스펙 없음 {sum(not x["stats"] for x in out.values())} · 효과 있음 {sum(bool(x["fx"]) for x in out.values())}')
+    print('획득처 없음:', no_get)
+    if odd: print('!! 번역 없는 값:', sorted(map(str, odd)))
+
+if __name__ == '__main__': main()
