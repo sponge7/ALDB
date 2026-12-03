@@ -80,7 +80,8 @@ footer{border-top:1px solid var(--line);padding:24px 20px;font-size:12px;color:v
           <label>공격 종류<select id="attr"><option value="1">포격</option><option value="2">뇌장</option><option value="4">항공</option></select></label>
           <label>발사 간격 (초, 장전 100)<input id="t" type="number" inputmode="decimal" step="any" min="0"></label>
           <label>연사 시간 (초)<input id="v" type="number" inputmode="decimal" step="any" min="0"></label>
-          <label class="wide" id="nplane">기체 수<input id="planes" type="number" inputmode="numeric" min="1" value="1"></label>
+          <label>장비 효율 (%)<input id="eff" type="number" inputmode="decimal" step="any" min="0" value="100"></label>
+          <label>무장 수 (함재기는 기체 수)<input id="planes" type="number" inputmode="numeric" min="1" value="1"></label>
         </div>
         <div id="rows"></div>
         <button class="add" id="add" type="button">+ 무장 추가</button>
@@ -125,6 +126,7 @@ footer{border-top:1px solid var(--line);padding:24px 20px;font-size:12px;color:v
         <table id="res"></table>
         <ul class="note">
           <li>평균은 명중률과 크리티컬율까지 넣은 기댓값이에요. 탄 퍼짐, 사거리, 관통, 폭발로 여럿이 맞는 것은 넣지 않았어요.</li>
+          <li>장비 효율과 무장·기체 수는 함선 페이지의 추천 장비 제목 옆에 있어요.</li>
           <li>점화·침수 같은 지속 피해와 대공포·폭뢰는 계산하지 않아요.</li>
           <li>항공은 고른 장비 한 종류만 실었을 때예요. 장전은 함재기 간격 평균의 2.2배로 계산해요.</li>
           <li>신규 장비 일부는 연사 시간 자료가 없어 0초로 채워져요. 실제 DPS는 더 낮을 수 있어요.</li>
@@ -157,10 +159,9 @@ function calc(i){
   const stat = i.stat*(1+i.bStat/100), rld = i.rld*(1+i.bRld/100);
   const mul = (1+i.bDmg/100) * (1+i.bTake/100) * (1 + clamp(lvDiff,-25,25)*0.02) * (i.attr===4 ? 150/(150+i.aa) : 1);
   const time = i.t * Math.sqrt(200/(rld+100)) * (i.attr===4 ? 2.2 : 1) + i.v + i.fix;
-  const planes = i.attr===4 ? i.planes : 1;
   // 게임은 매 발 0~2를 무작위로 더함 → 평균 1
-  const rows = i.w.map(w => ({name:w.name, n:w.n*planes, dmg:w.mods.map(m => {
-    const x = (w.dmg*w.coef/100*(1+stat*w.ratio/10000) + 1) * mul * m/100;
+  const rows = i.w.map(w => ({name:w.name, n:w.n*i.planes, dmg:w.mods.map(m => {
+    const x = (w.dmg*i.eff/100*w.coef/100*(1+stat*w.ratio/10000) + 1) * mul * m/100;
     return [Math.max(1,Math.floor(x)), Math.max(1,Math.floor(x*criMul))];
   })}));
   const full = [0,1,2].map(k => rows.reduce((s,r) => s + r.n*r.dmg[k][0], 0));
@@ -191,9 +192,8 @@ const pct = x => (x*100).toFixed(1)+'%';
 function render(){
   const attr = +el('attr').value, air = attr===4;
   el('statName').textContent = {1:'포격',2:'뇌장',4:'항공'}[attr];
-  el('nplane').hidden = !air;
   el('aa').disabled = !air;
-  const i = {attr, w:rows}; ['t','v','planes','stat','rld','hit','luck','mylv','elv','eva','eluck','aa','bStat','bRld','bDmg','bTake','bCri','bCriD','bHit','fix'].forEach(k => i[k] = num(k));
+  const i = {attr, w:rows}; ['t','v','planes','eff','stat','rld','hit','luck','mylv','elv','eva','eluck','aa','bStat','bRld','bDmg','bTake','bCri','bCriD','bHit','fix'].forEach(k => i[k] = num(k));
   const r = calc(i);
   el('rate').innerHTML = `<div>명중률<b>${pct(r.hit)}</b></div><div>크리티컬율<b>${pct(r.cri)}</b></div><div>공격 간격<b>${r.time.toFixed(2)}초</b></div>`;
   const tr = (name, v, c='') => `<tr class="${c}"><th scope="row">${name}</th>${v.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`;

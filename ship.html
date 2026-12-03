@@ -40,6 +40,7 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 .panel h2 small{margin-left:6px;font-size:12px;font-weight:400;color:var(--sub)}
 .slot+.slot{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .slot h3{margin:0 0 2px;font-size:13px;color:var(--accent)}
+.slot h3 small{margin-left:4px;font-size:12px;font-weight:400;color:var(--sub)}
 .rank{display:inline-block;min-width:18px;margin-right:6px;padding:0 4px;border-radius:5px;background:var(--line);font-size:11px;line-height:18px;text-align:center}
 .rank.new{background:#2c6e49}
 summary{padding:8px 0;font-size:13px;color:var(--sub);cursor:pointer}
@@ -93,11 +94,17 @@ const SHOW = 3; // 슬롯마다 처음에 보여줄 장비 수
 const gearHtml = g => `
   <div class="row gear" role="button" tabindex="0" data-gear="${g.gear}"><img class="icon" loading="lazy" src="img/gears/${encodeURIComponent(g.gear)}.png" alt="">
     <div><b><span class="rank${g.rank==='신규'?' new':''}">${g.rank}</span>${g.ko||g.name}</b>${g.ko?`<small>${g.name}</small>`:''}<p>${g.tip}</p></div></div>`;
-function slotHtml(sl){
+// 1~3번 칸: 무장(기체) 수와 장비 효율. 설비·화물·특수장비 칸은 효율이 의미 없어서 뺌
+function mountText(sl, i){
+  const m = (window.DETAIL.mount||[])[i];
+  if(!m || /^(설비|화물|특수장비)/.test(sl.type)) return '';
+  return ` <small>${/[투격상잠]기/.test(sl.type)&&!/포|어뢰/.test(sl.type) ? m[0]+'기' : '×'+m[0]} · 효율 ${m[1]}%</small>`;
+}
+function slotHtml(sl, i){
   // 순위 없는 신규 장비는 접지 않고 맨 아래에 따로
   const ranked = sl.items.filter(g=>g.rank!=='신규'), fresh = sl.items.filter(g=>g.rank==='신규');
   const rest = ranked.slice(SHOW);
-  return `<div class="slot"><h3>${sl.type}</h3>${ranked.slice(0,SHOW).map(gearHtml).join('') || '<p class="none">추천 없음</p>'}
+  return `<div class="slot"><h3>${sl.type}${mountText(sl,i)}</h3>${ranked.slice(0,SHOW).map(gearHtml).join('') || '<p class="none">추천 없음</p>'}
     ${rest.length ? `<details><summary>${rest.length}개 더 보기</summary>${rest.map(gearHtml).join('')}</details>` : ''}${fresh.map(gearHtml).join('')}</div>`;
 }
 if(s){
@@ -119,7 +126,8 @@ if(s){
   js.src = `data/ship/${s.id}.js`;
   js.onload = ()=>{
     document.getElementById('skills').innerHTML = window.DETAIL.skills.map(skillHtml).join('') || '<p class="none">스킬 정보 없음</p>';
-    document.getElementById('gear').innerHTML = (window.DETAIL.generic ? '<p class="none">ECTL에 이 함선의 개별 추천이 없어, 같은 함종의 일반적인 추천을 보여줍니다.</p>' : '') + window.DETAIL.slots.map(slotHtml).join('');
+    document.getElementById('gear').innerHTML = (window.DETAIL.generic ? '<p class="none">ECTL에 이 함선의 개별 추천이 없어, 같은 함종의 일반적인 추천을 보여줍니다.</p>' : '')
+      + `<p class="none">제목 옆은 무장(기체) 수와 장비 효율, 한계돌파 완료 기준${s.kai||/Priority|Decisive/.test(s.rarity)||s.en.endsWith('META') ? '. 개조·개발로 오르는 수치는 빠져 있어요' : ''}</p>` + window.DETAIL.slots.map(slotHtml).join('');
   };
   js.onerror = ()=>{ document.getElementById('gear').textContent = '스킬·장비 데이터를 불러오지 못했어요.'; };
   document.body.append(js);
