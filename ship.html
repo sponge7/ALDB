@@ -76,6 +76,7 @@ footer{border-top:1px solid var(--line);padding:24px 20px;font-size:12px;color:v
 </footer>
 
 <script src="data/ships.js"></script>
+<script src="data/opinions.js"></script>
 <script>
 const id = new URLSearchParams(location.search).get('id');
 const s = window.SHIPS.find(x=>x.id===id);
@@ -101,7 +102,7 @@ function slotHtml(sl){
 }
 if(s){
   document.title = `${s.ko} - ALDB`;
-  // 평가 칸(.body)은 일부러 비워 둠
+  // 평가 글은 data/opinions.js. 없는 함선은 빈칸
   view.innerHTML = `
     <div class="ship">
       <img src="img/ships/${s.id}.png" alt="${s.ko}">
@@ -112,6 +113,7 @@ if(s){
       <details class="panel fold" open><summary><h2>추천 장비</h2></summary><div id="gear"></div></details>
     </div>
     <section class="panel opinion"><h2>평가</h2><div class="body"></div></section>`;
+  document.querySelector('.opinion .body').textContent = (window.OPINIONS||{})[s.id] || '';
   // 함선별 파일만 골라 읽음. fetch 대신 script 태그라서 더블클릭으로 열어도 동작
   const js = document.createElement('script');
   js.src = `data/ship/${s.id}.js`;
