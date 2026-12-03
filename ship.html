@@ -127,7 +127,7 @@ if(s){
   js.onload = ()=>{
     document.getElementById('skills').innerHTML = window.DETAIL.skills.map(skillHtml).join('') || '<p class="none">스킬 정보 없음</p>';
     document.getElementById('gear').innerHTML = (window.DETAIL.generic ? '<p class="none">ECTL에 이 함선의 개별 추천이 없어, 같은 함종의 일반적인 추천을 보여줍니다.</p>' : '')
-      + `<p class="none">제목 옆은 무장(기체) 수와 장비 효율, 한계돌파 완료 기준${s.kai||/Priority|Decisive/.test(s.rarity)||s.en.endsWith('META') ? '. 개조·개발로 오르는 수치는 빠져 있어요' : ''}</p>` + window.DETAIL.slots.map(slotHtml).join('');
+      + `<p class="none">제목 옆은 무장(기체) 수와 장비 효율, ${{kai:'한계돌파·개조 완료 기준',dev:'한계돌파·개발 완료 기준'}[window.DETAIL.mk]||'한계돌파 완료 기준'}</p>` + window.DETAIL.slots.map(slotHtml).join('');
   };
   js.onerror = ()=>{ document.getElementById('gear').textContent = '스킬·장비 데이터를 불러오지 못했어요.'; };
   document.body.append(js);

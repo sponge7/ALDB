@@ -7,7 +7,7 @@
             → img/skills/<해시>.png
 국내 가이드(kr_items, kr_map)는 장비 '이름'만 사용. 평가·용도·파밍 글은 작성자 허락 전엔 넣지 말 것.
 """
-import hashlib, json, os, re, unicodedata, urllib.request
+import hashlib, json, os, re, sys, unicodedata, urllib.request
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
@@ -150,8 +150,9 @@ def match_group(s, tp, best, by_en, by_ko):
     return c
 
 EQUIP = {}   # 사이트 id → (게임 함종 번호, 1~3번 슬롯에 장착 가능한 장비 종류). build_skills가 채움
-MOUNT = {}   # 사이트 id → 1~3번 칸의 [무장·기체 수, 장비 효율%]. 한계돌파 완료 기준, 개조·개발 보너스는 별도 자료라 빠짐
+MOUNT = {}   # 사이트 id → {'mount': 1~3번 칸의 [무장·기체 수, 장비 효율%], 'mk': 개조 kai · 개발 dev · META meta}. 한계돌파·개조·개발 완료 기준
 def build_skills(site):
+    sys.path.insert(0, os.path.join(ROOT, 'tools')); import shipstat   # 여기서 불러야 다른 스크립트가 04를 가져다 쓸 때 느려지지 않음
     sk, ske, names, tp, kr, en = (fetch(n) for n in ['kr_skills.json', 'en_skills.json', 'kr_name_code.json', 'kr_template.json', 'kr_stats.json', 'en_stats.json'])
     icons, used, lack, total = Icons(), set(), [], 0
     if not icons.path: print('!! 스킬 아이콘 없음 → download_skill_icons.py 먼저 실행')
@@ -166,8 +167,8 @@ def build_skills(site):
         bs = [str(b) for b in t['buff_list_display'] if str(b) in sk]
         res[s['id']] = []
         EQUIP[s['id']] = (t['type'], [t[f'equip_{k}'] for k in (1, 2, 3)])
-        q = kr[best[next(iter(c))]]
-        MOUNT[s['id']] = [[n, round(e * 100)] for n, e in zip(q['base_list'], q['equipment_proficiency'])]
+        x = shipstat.build(best[next(iter(c))], tp, kr)
+        MOUNT[s['id']] = {'mount': [m[1:] for m in shipstat.final_mount(x)], **({'mk': x['kind']} if 'kind' in x else {})}
         meta = s['en'].endswith('META')
         for b, ic in zip(bs, icons.find([ske.get(b, {}).get('name') for b in bs], meta)):
             k = {'name': clean(sk[b]['name'], names), 'type': sk[b]['type'], 'desc': clean(skill_text(sk[b]), names)}
@@ -253,7 +254,7 @@ def main():
                           for x in new if not x.get('dex') and x['kind'] in kinds[n] and hull in x['ships']]
             types.add(type_ko(sl['type']))
             slots.append({'type': type_ko(sl['type']), 'items': items})
-        txt = json.dumps({**({'generic': 1} if s.get('generic') else {}), 'skills': skills.get(idmap[s['id']], []), 'mount': MOUNT.get(idmap[s['id']], []), 'slots': slots}, ensure_ascii=False, separators=(',', ':'))
+        txt = json.dumps({**({'generic': 1} if s.get('generic') else {}), 'skills': skills.get(idmap[s['id']], []), **MOUNT.get(idmap[s['id']], {}), 'slots': slots}, ensure_ascii=False, separators=(',', ':'))
         with open(os.path.join(out, idmap[s['id']] + '.js'), 'w', encoding='utf-8') as f: f.write('window.DETAIL=' + txt + ';')
     print(f'함선 {len(ships)}')
     if miss: print('!! 번역 없는 팁 → 영문으로 둠:', sorted(miss))

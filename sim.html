@@ -37,6 +37,12 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .tip{margin:10px 0 0;font-size:12px;color:var(--sub);line-height:1.55}
 .f .tip{margin:0;grid-column:1/-1}
 .warn{color:#ffb35c}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text)}
+.chk input{width:18px;height:18px;margin:0}
+.st{margin:10px 0}
+.st th,.st td{padding:4px;border:0;text-align:center}
+.st th:first-child{width:44px;padding-left:0;text-align:left}
+.st input{margin:0}
 .w{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .w h3{display:flex;justify-content:space-between;margin:0 0 8px;font-size:13px;color:var(--accent)}
 .w .f+.f{margin-top:10px}
@@ -80,29 +86,38 @@ footer{border-top:1px solid var(--line);padding:24px 20px;font-size:12px;color:v
           <label class="wide">함선 불러오기<input id="ship" type="search" list="ships" placeholder="함선 이름 (비워 두고 직접 입력해도 됨)" autocomplete="off"></label>
           <datalist id="ships"></datalist>
           <label>레벨<input id="mylv" type="number" inputmode="numeric" min="1" max="125" value="125"></label>
-          <label><span class="statName">포격</span> (함선)<input id="stat" type="number" inputmode="decimal" min="0" value="100"></label>
+          <label>호감도<select id="aff"><option value="0">보너스 없음</option><option value="1">+1%</option><option value="3">+3%</option><option value="6" selected>사랑 +6%</option><option value="9">서약 +9%</option><option value="12">서약 최대 +12%</option></select></label>
+          <label class="wide chk" id="kaiBox" hidden><input id="kai" type="checkbox" checked> 개조 완료</label>
+        </div>
+        <table class="st"><tr><th></th><th scope="col">함선</th><th scope="col">장비 합계</th></tr>
+          <tr><th scope="row">포격</th><td><input id="s1" type="number" inputmode="decimal" min="0" value="100" aria-label="함선 포격"></td><td><input id="g1" type="number" inputmode="decimal" min="0" value="0" aria-label="장비 포격 합계"></td></tr>
+          <tr><th scope="row">뇌장</th><td><input id="s2" type="number" inputmode="decimal" min="0" value="100" aria-label="함선 뇌장"></td><td><input id="g2" type="number" inputmode="decimal" min="0" value="0" aria-label="장비 뇌장 합계"></td></tr>
+          <tr><th scope="row">항공</th><td><input id="s4" type="number" inputmode="decimal" min="0" value="100" aria-label="함선 항공"></td><td><input id="g4" type="number" inputmode="decimal" min="0" value="0" aria-label="장비 항공 합계"></td></tr>
+        </table>
+        <div class="f three">
           <label>장전<input id="rld" type="number" inputmode="decimal" min="0" value="200"></label>
           <label>명중<input id="hit" type="number" inputmode="decimal" min="0" value="200"></label>
           <label>운<input id="luck" type="number" inputmode="decimal" value="50"></label>
         </div>
-        <p class="tip">불러온 스탯은 강화(스탯)·호감도·함대 기술·개조·개발이 빠진 기본값이에요. 게임에서 본 함선 수치로 고쳐 쓰면 정확해요.</p>
+        <p class="tip" id="shipTip">함대 기술과 행운 강화는 빠져 있어요. 장비 합계에는 아래에서 고른 장비만 들어가니, 다른 칸 장비는 더해 주세요.</p>
       </section>
       <section class="panel">
         <h2>무장</h2>
         <div class="f">
+          <label class="wide" id="modeBox" hidden>계산할 것<select id="mode"><option value="gun">장비 공격</option><option value="brg">전탄 발사</option></select></label>
           <label class="wide">장비 불러오기<input id="gear" type="search" list="gears" placeholder="장비 이름 (비워 두고 직접 입력해도 됨)" autocomplete="off"></label>
           <datalist id="gears"></datalist>
           <label class="wide" id="slotBox" hidden>장착 칸<select id="slot"></select></label>
           <p class="tip warn wide" id="warn" hidden></p>
           <label>장비 강화<select id="lv"></select></label>
-          <label>공격 종류<select id="attr"><option value="1">포격</option><option value="2">뇌장</option><option value="4">항공</option></select></label>
+          <label id="cBox" hidden>발동에 필요한 주포 공격 횟수<input id="cnt" type="number" inputmode="numeric" min="0" value="10"></label>
           <label>발사 간격 (초, 장전 100)<input id="t" type="number" inputmode="decimal" step="any" min="0"></label>
           <label>연사 시간 (초)<input id="v" type="number" inputmode="decimal" step="any" min="0"></label>
-          <label>장비로 오르는 <span class="statName">포격</span> (모든 칸 합계)<input id="gstat" type="number" inputmode="decimal" min="0" value="0"></label>
-          <label>장비 효율 (%)<input id="eff" type="number" inputmode="decimal" step="any" min="0" value="100"></label>
+          <label id="effBox">장비 효율 (%)<input id="eff" type="number" inputmode="decimal" step="any" min="0" value="100"></label>
           <label>무장 수 (함재기는 기체 수)<input id="planes" type="number" inputmode="numeric" min="1" value="1"></label>
         </div>
         <p class="tip" id="lvTip"></p>
+        <p class="tip" id="brgTip" hidden></p>
         <div id="rows"></div>
         <button class="add" id="add" type="button">+ 무장 추가</button>
       </section>
@@ -118,7 +133,7 @@ footer{border-top:1px solid var(--line);padding:24px 20px;font-size:12px;color:v
       <details class="panel">
         <summary>스킬·버프</summary>
         <div class="f">
-          <label>내 공격 스탯 증가 (%)<input id="bStat" type="number" inputmode="decimal" step="any" value="0"></label>
+          <label>공격 스탯 증가 (%)<input id="bStat" type="number" inputmode="decimal" step="any" value="0"></label>
           <label>장전 증가 (%)<input id="bRld" type="number" inputmode="decimal" step="any" value="0"></label>
           <label>주는 피해 증가 (%)<input id="bDmg" type="number" inputmode="decimal" step="any" value="0"></label>
           <label>적이 받는 피해 증가 (%)<input id="bTake" type="number" inputmode="decimal" step="any" value="0"></label>
@@ -135,7 +150,7 @@ footer{border-top:1px solid var(--line);padding:24px 20px;font-size:12px;color:v
         <div class="rate" id="rate"></div>
         <table id="res"></table>
         <ul class="note">
-          <li>평균은 명중률과 크리티컬율까지 넣은 기댓값이에요. 탄 퍼짐, 사거리, 관통, 폭발로 여럿이 맞는 것은 넣지 않았어요.</li>
+          <li>평균은 명중률과 크리티컬율까지 넣은 기댓값이에요. 탄 퍼짐, 사거리, 관통, 폭발로 여럿이 맞는 것은 넣지 않았어요. 전탄 발사는 넓게 퍼지는 탄이 많아 실제로는 훨씬 덜 맞을 수 있어요.</li>
           <li>점화·침수 같은 지속 피해와 대공포·폭뢰는 계산하지 않아요.</li>
           <li>항공은 고른 장비 한 종류만 실었을 때예요. 장전은 함재기 간격 평균의 2.2배로 계산해요.</li>
           <li>신규 장비 일부는 연사 시간 자료가 없어 0초로 채워져요. 실제 DPS는 더 낮을 수 있어요.</li>
@@ -166,12 +181,15 @@ function calc(i){
   const hit = clamp(0.1 + i.hit/(i.hit+i.eva+2) + (luck+lvDiff)/1000 + i.bHit/100, 0.1, 1);
   const cri = clamp(0.05 + i.hit/(i.hit+i.eva+2000) + (luck+lvDiff)*0.0002 + i.bCri/100, 0, 1);
   const criMul = Math.max(1, 1.5 + i.bCriD/100);
-  const stat = (i.stat+i.gstat)*(1+i.bStat/100), rld = i.rld*(1+i.bRld/100);
-  const mul = (1+i.bDmg/100) * (1+i.bTake/100) * (1 + clamp(lvDiff,-25,25)*0.02) * (i.attr===4 ? 150/(150+i.aa) : 1);
-  const time = i.t * Math.sqrt(200/(rld+100)) * (i.attr===4 ? 2.2 : 1) + i.v + i.fix;
+  const stat = a => (i['s'+a]+i['g'+a])*(1+i.bStat/100), rld = i.rld*(1+i.bRld/100);
+  const mul = (1+i.bDmg/100) * (1+i.bTake/100) * (1 + clamp(lvDiff,-25,25)*0.02);   // 항공은 아래에서 적 대공만큼 깎음
+  const air = !i.brg && i.w.some(w => w.attr===4);
+  const one = i.t * Math.sqrt(200/(rld+100)) * (air ? 2.2 : 1) + i.v + i.fix;   // 무장 한 번 쏘는 간격
+  // 전탄 발사: 주포를 cnt회 쏠 때마다 한 번. 장비 효율을 안 받고, 무장 수는 발동 속도에만 영향
+  const time = i.brg ? one*i.cnt/Math.max(1,i.planes) : one, eff = i.brg ? 100 : i.eff, many = i.brg ? 1 : i.planes;
   // 게임은 매 발 0~2를 무작위로 더함 → 평균 1
-  const rows = i.w.map(w => ({name:w.name, n:w.n*i.planes, dmg:w.mods.map(m => {
-    const x = (w.dmg*i.eff/100*w.coef/100*(1+stat*w.ratio/10000) + 1) * mul * m/100;
+  const rows = i.w.map(w => ({name:w.name, n:w.n*many, dmg:w.mods.map(m => {
+    const x = (w.dmg*eff/100*w.coef/100*(1+stat(w.attr)*w.ratio/10000) + 1) * mul * (w.attr===4 ? 150/(150+i.aa) : 1) * m/100;
     return [Math.max(1,Math.floor(x)), Math.max(1,Math.floor(x*criMul))];
   })}));
   const full = [0,1,2].map(k => rows.reduce((s,r) => s + r.n*r.dmg[k][0], 0));
@@ -181,11 +199,12 @@ function calc(i){
 
 const ROW = [['n','발수'],['dmg','1발 대미지'],['coef','대미지 보정 (%)'],['ratio','스탯 효율 (%)']];
 const ARMOR = ['경장갑','중형장갑','중장갑'];
-let rows = [];
-const blank = () => ({name:'', n:1, dmg:10, coef:100, ratio:100, mods:[100,100,100]});
+let rows = [], gunRows = [];
+const STAT = {1:'포격',2:'뇌장',4:'항공'};
+const blank = () => ({name:'', n:1, dmg:10, coef:100, attr:1, ratio:100, mods:[100,100,100]});
 function drawRows(){
   el('rows').innerHTML = rows.map((r,i) => `<div class="w"><h3><span></span>${rows.length>1?`<button class="x" type="button" data-del="${i}">지우기</button>`:''}</h3>
-    <div class="f">${ROW.map(([k,n])=>`<label>${n}<input type="number" inputmode="decimal" step="any" min="0" data-i="${i}" data-k="${k}" value="${r[k]}"></label>`).join('')}</div>
+    <div class="f">${ROW.map(([k,n])=>`<label>${n}<input type="number" inputmode="decimal" step="any" min="0" data-i="${i}" data-k="${k}" value="${r[k]}"></label>`).join('')}<label>쓰는 스탯<select data-i="${i}" data-k="attr">${Object.entries(STAT).map(([a,n])=>`<option value="${a}"${+a===r.attr?' selected':''}>${n}</option>`).join('')}</select></label></div>
     <div class="f three">${ARMOR.map((n,k)=>`<label>${n} (%)<input type="number" inputmode="decimal" step="any" min="0" data-i="${i}" data-m="${k}" value="${r.mods[k]}"></label>`).join('')}</div></div>`).join('');
   el('rows').querySelectorAll('h3 span').forEach((s,i) => s.textContent = rows[i].name || (rows.length>1 ? `무장 ${i+1}` : '무장 수치'));
 }
@@ -195,54 +214,82 @@ const findGear = () => window.SIM.find(g => g.ko === el('gear').value.trim());
 const same = {}; window.SHIPS.forEach(s => same[s.ko] = (same[s.ko]||0)+1);
 const SHIPS = window.SHIPS.map(s => ({id:s.id, name: same[s.ko]>1 ? `${s.ko} (${s.en})` : s.ko, code:s.code, ...window.SIM_SHIPS[s.id]}));
 const findShip = () => SHIPS.find(s => s.name === el('ship').value.trim());
-const fits = (s,g) => s.m.map((m,i) => m[0].includes(g.k) ? i : -1).filter(i => i>=0)
-  .sort((a,b) => s.m[a][0].length - s.m[b][0].length);   // 그 장비 전용 칸을 먼저
+const kai = s => s.r && el('kai').checked ? s.r : null;   // 개조를 켰으면 개조 후 성장치·칸
+const mount = s => (kai(s) || s).m;
+const fits = (s,g) => mount(s).map((m,i) => m[0].includes(g.k) ? i : -1).filter(i => i>=0)
+  .sort((a,b) => mount(s)[a][0].length - mount(s)[b][0].length);   // 그 장비 전용 칸을 먼저
 
 function listGears(){   // 함선을 골랐으면 그 함선이 낄 수 있는 종류만
   const s = findShip();
   el('gears').replaceChildren(...window.SIM.filter(g => !s || fits(s,g).length).map(g => Object.assign(document.createElement('option'), {value:g.ko, label:g.type})));
 }
-function fillShip(){   // 함선·레벨·공격 종류에 맞춰 기본 스탯을 채움
-  const s = findShip(); if(!s) return;
-  const lv = clamp(num('mylv'),1,125), v = k => Math.round(s.s[k][0] + s.s[k][1]*(lv-1)/1000 + s.s[k][2]*Math.max(0,lv-100)/1000);
-  el('stat').value = v({1:0,2:1,4:2}[el('attr').value]); el('rld').value = v(3); el('hit').value = v(4); el('luck').value = v(5);
+function fillShip(){   // 레벨·호감도·개조에 맞춘 스탯. (레벨 + 강화·개발) × 호감도 + 개조
+  const s = findShip();
+  el('kaiBox').hidden = !s?.r; el('modeBox').hidden = !s?.b;
+  if(!s?.b) el('mode').value = 'gun';
+  if(!s) return;
+  const lv = clamp(num('mylv'),1,125), k = kai(s), g = (k||s).s;
+  const v = i => Math.floor((g[i][0] + g[i][1]*(lv-1)/1000 + g[i][2]*Math.max(0,lv-100)/1000 + s.e[i]) * (i<5 ? 1+num('aff')/100 : 1) + (k ? k.a[i] : 0) + 1e-6);
+  ['s1','s2','s4','rld','hit','luck'].forEach((id,i) => el(id).value = v(i));
+  el('shipTip').textContent = ({dev:'개발 최고 단계(천운 포함)', meta:'META 수리·강화 보너스는 빠진 값이라 게임보다 낮아요. 직접 고쳐 쓰세요'}[s.kind] || '스탯 강화 최대')
+    + (s.kind==='meta' ? '. ' : ' 기준이에요. ') + '함대 기술과 행운 강화도 빠져 있어요. 장비 합계에는 아래에서 고른 장비만 들어가니, 다른 칸 장비는 더해 주세요.';
 }
 function fillSlot(){   // 고른 장비를 낄 수 있는 칸의 수·효율
   const s = findShip(), g = findGear(), list = s && g ? fits(s,g) : [];
   el('slotBox').hidden = !list.length;
   el('warn').hidden = !(s && g && !list.length);
-  if(!el('warn').hidden) el('warn').textContent = `${s.name}은(는) 이 장비를 낄 수 없어요. 장비 효율 100%, 1개로 계산해요. (개조·개발로 바뀌는 칸은 반영하지 않았어요)`;
-  el('slot').innerHTML = list.map(i => `<option value="${i}">${i+1}번 칸 · ×${s.m[i][1]} · 효율 ${s.m[i][2]}%</option>`).join('');
+  if(!el('warn').hidden) el('warn').textContent = `${s.name}은(는) 이 장비를 낄 수 없어요. 장비 효율 100%, 1개로 계산해요.`;
+  el('slot').innerHTML = list.map(i => `<option value="${i}">${i+1}번 칸 · ×${mount(s)[i][1]} · 효율 ${mount(s)[i][2]}%</option>`).join('');
   useSlot();
 }
 function useSlot(){
-  const s = findShip(), m = s && el('slot').value!=='' ? s.m[+el('slot').value] : null;
+  const s = findShip(), m = s && el('slot').value!=='' ? mount(s)[+el('slot').value] : null;
   el('planes').value = m ? m[1] : 1; el('eff').value = m ? m[2] : 100;
 }
+let auto = null;
 let wantLv = 10;   // 장비를 바꿔도 고른 강화 단계를 유지
 function fillGear(newGear){   // 고른 장비와 강화 단계로 입력칸을 채움
   const g = findGear(); if(!g) return;
   if(newGear){
     el('lv').innerHTML = Array.from({length:g.max+1},(_,l)=>`<option value="${l}">+${l}</option>`).join('');
     el('lv').value = Math.min(wantLv, g.max);
-    el('attr').value = g.attr; fillShip(); fillSlot();
+    fillSlot();
   }
   const l = +el('lv').value;
   el('t').value = at(g.t,l); el('v').value = g.v;
-  el('gstat').value = at(Object.values(g.add)[0] ?? 0, l);
-  rows = g.w.map(([name,n,dmg,coef,ratio,mods]) => ({name, n, dmg:at(dmg,l), coef:at(coef,l), ratio, mods:[...mods]}));
-  el('lvTip').textContent = g.max>10 ? (g.attr===4 ? '+11부터도 투하 무장의 1발 대미지가 올라요.' : `+10까지는 1발 대미지가, +11부터는 대미지 보정이 올라요. 그래서 +10과 +${g.max}의 1발 대미지는 같아요.`) : '';
+  // 직접 더해 둔 다른 칸 장비 스탯은 남기고, 이 장비 몫만 바꿔 끼움
+  if(auto) el(auto.id).value = Math.max(0, num(auto.id) - auto.v);
+  auto = {id:'g'+g.attr, v:at(Object.values(g.add)[0] ?? 0, l)};
+  el(auto.id).value = num(auto.id) + auto.v;
+  gunRows = g.w.map(([name,n,dmg,coef,ratio,mods]) => ({name, n, dmg:at(dmg,l), coef:at(coef,l), attr:g.attr, ratio, mods:[...mods]}));
+  el('lvTip').textContent = el('mode').value==='brg' ? '' : g.max>10 ? (g.attr===4 ? '+11부터도 투하 무장의 1발 대미지가 올라요.' : `+10까지는 1발 대미지가, +11부터는 대미지 보정이 올라요. 그래서 +10과 +${g.max}의 1발 대미지는 같아요.`) : '';
+  useMode();
+}
+function useMode(){   // 장비 공격 ↔ 전탄 발사
+  const b = el('mode').value==='brg' && findShip()?.b;
+  rows = b ? b.w.map(([name,n,dmg,coef,attr,ratio,mods]) => ({name:`${name} (${STAT[attr]})`, n, dmg, coef, attr, ratio, mods:[...mods]})) : gunRows;
+  el('cBox').hidden = el('brgTip').hidden = !b; el('effBox').hidden = !!b;
+  if(b){
+    const g = findGear();
+    el('cnt').value = b.cl && g?.k===2 ? b.cl : b.c;   // 경순 주포를 끼면 더 빨리 터지는 구축함(펠릭스 슐츠 등)
+    el('lvTip').textContent = '';
+    el('brgTip').textContent = (b.c ? `${b.name}. 위에서 고른 주포는 얼마나 자주 터지는지와 장비 스탯에만 쓰여요. 탄막은 장비 효율과 주포 대미지를 안 받아요.` : `${b.name}. 잠수함 탄막은 주포 횟수가 아니라 습격·부상 때 나가서 DPS는 계산하지 않아요.`)
+      + (b.c && el('slot').value!=='0' ? ' 발동 간격을 보려면 장비에서 이 함선의 주포(1번 칸)를 골라 주세요.' : '')
+      + (b.cl ? ` 경순 주포를 끼면 ${b.cl}회마다 나가요.` : '')
+      + (b.x ? ` 발동 횟수가 게임 설명에는 ${b.x}회, 게임 파일에는 ${b.c}회로 달라요.` : '');
+  }
   drawRows();
 }
 const f = x => x==null ? '-' : x>=100 || Number.isInteger(x) ? Math.round(x).toLocaleString('ko') : x.toFixed(1);
 const pct = x => (x*100).toFixed(1)+'%';
 function render(){
-  const attr = +el('attr').value, air = attr===4;
-  document.querySelectorAll('.statName').forEach(s => s.textContent = {1:'포격',2:'뇌장',4:'항공'}[attr]);
-  el('aa').disabled = !air;
-  const i = {attr, w:rows}; ['t','v','planes','eff','gstat','stat','rld','hit','luck','mylv','elv','eva','eluck','aa','bStat','bRld','bDmg','bTake','bCri','bCriD','bHit','fix'].forEach(k => i[k] = num(k));
+  const brg = el('mode').value==='brg';
+  el('aa').disabled = !rows.some(w => w.attr===4);
+  const i = {brg, w:rows}; ['t','v','planes','eff','cnt','s1','s2','s4','g1','g2','g4','rld','hit','luck','mylv','elv','eva','eluck','aa','bStat','bRld','bDmg','bTake','bCri','bCriD','bHit','fix'].forEach(k => i[k] = num(k));
+  // 전탄 발사인데 1번 칸(주포)에 낀 장비가 아니면 발동 간격을 알 수 없음
+  if(brg && el('slot').value!=='0') i.cnt = 0;
   const r = calc(i);
-  el('rate').innerHTML = `<div>명중률<b>${pct(r.hit)}</b></div><div>크리티컬율<b>${pct(r.cri)}</b></div><div>공격 간격<b>${r.time.toFixed(2)}초</b></div>`;
+  el('rate').innerHTML = `<div>명중률<b>${pct(r.hit)}</b></div><div>크리티컬율<b>${pct(r.cri)}</b></div><div>${brg?'발동 간격':'공격 간격'}<b>${r.time>0 ? r.time.toFixed(2)+'초' : '-'}</b></div>`;
   const tr = (name, v, c='') => `<tr class="${c}"><th scope="row">${name}</th>${v.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`;
   el('res').innerHTML = `<tr><th></th>${ARMOR.map(a=>`<th scope="col">${a}</th>`).join('')}</tr>`
     + r.rows.map((x,n) => { const p = r.rows.length>1 ? `무장 ${n+1} ` : ''; return tr(p+'1발', x.dmg.map(d=>d[0])) + tr(p+'1발 크리티컬', x.dmg.map(d=>d[1])); }).join('')
@@ -250,16 +297,20 @@ function render(){
   el('bar').innerHTML = '<span>평균<br>DPS</span>' + r.dps.map((x,k)=>`<span>${ARMOR[k]}<b>${f(x)}</b></span>`).join('');
 }
 el('ships').append(...SHIPS.map(s => Object.assign(document.createElement('option'), {value:s.name, label:s.code})));
-el('ship').addEventListener('input', () => { if(findShip() || !el('ship').value.trim()){ listGears(); fillShip(); fillSlot(); } });
+el('ship').addEventListener('input', () => { if(findShip() || !el('ship').value.trim()){ reship(); } });
+function reship(){ fillShip(); listGears(); fillSlot(); useMode(); }
 el('mylv').addEventListener('input', fillShip);
-el('attr').addEventListener('change', fillShip);
-el('slot').addEventListener('change', useSlot);
+el('aff').addEventListener('change', fillShip);
+el('kai').addEventListener('change', reship);
+el('mode').addEventListener('change', () => findGear() ? fillGear(false) : useMode());
+el('slot').addEventListener('change', () => { useSlot(); useMode(); });
 el('gear').addEventListener('input', () => fillGear(true));
 el('lv').addEventListener('change', () => { wantLv = +el('lv').value; fillGear(false); });
 // 누르면 전체 선택 → 바로 새 이름을 칠 수 있게
 ['ship','gear'].forEach(k => el(k).addEventListener('focus', e => e.target.select()));
 el('rows').addEventListener('input', e => {
   const {i,k,m} = e.target.dataset, v = parseFloat(e.target.value) || 0;
+  if(i===undefined) return;
   if(m!==undefined) rows[i].mods[m] = v; else rows[i][k] = v;
 });
 el('rows').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if(b){ rows.splice(+b.dataset.del,1); drawRows(); render(); } });
@@ -269,7 +320,7 @@ document.querySelector('main').addEventListener('change', render);
 
 listGears();
 el('ship').value = '시마카제'; el('gear').value = window.SIM.find(g => g.id==='single_76mm_3_50_caliber_gun').ko;
-fillGear(true); render();
+fillShip(); fillGear(true); render();
 </script>
 </body>
 </html>

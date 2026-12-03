@@ -6,8 +6,10 @@
       t = 장전 100일 때 간격(초), add = 장비가 올려 주는 스탯 {포격 0·뇌장 1·항공 2·장전 3·명중 4·운 5: 목록},
       w = 무장 [이름, 발수, 1발 대미지, 보정%, 스탯 효율%, [장갑별 효율%]]
       max = 최고 강화
-함선: id → s = [포격, 뇌장, 항공, 장전, 명중, 운]의 [기본값, 성장, 100레벨 이후 성장], m = 1~3번 칸 [[장착 가능한 종류], 무장·기체 수, 효율%]
-      한계돌파 완료 기준. 강화(스탯)·호감도·함대 기술·개조·개발 보너스는 별도 자료라 빠져 있음
+함선: id → shipstat.build 결과. s = [포격, 뇌장, 항공, 장전, 명중, 운]의 [기본값, 성장, 100레벨 이후 성장], e = 강화·개발 최대 보너스,
+      m = 1~3번 칸 [[장착 가능한 종류], 무장·기체 수, 효율%], r = 개조 후 {s, m, a(개조 보너스)}
+      b = 전탄 발사 {name, c: 발동에 필요한 주포 공격 횟수(잠수함은 0), x: 게임 설명의 횟수가 다르면 그 값,
+                    w: [탄 이름, 발수, 1발 대미지, 보정%, 스탯 번호, 스탯 효율%, [장갑별 효율%]]}
 대공포·대잠 무장은 계산식이 달라서 뺌. 발수를 모르는 무장이 있는 장비도 뺌.
 """
 import importlib.util, json, os, re, sys
@@ -15,7 +17,7 @@ import importlib.util, json, os, re, sys
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-import weapons as wp
+import weapons as wp, shipstat as ss, barrage as bg
 def load(*p): return json.load(open(os.path.join(HERE, 'source', *p), encoding='utf-8'))
 
 KIND = ['구축 주포', '경순 주포', '중순 주포', '대순 주포', '전함 주포', '잠수함 함포', '어뢰', '잠수함 어뢰', '미사일', '전투기', '폭격기', '뇌격기', '수상기']
@@ -30,15 +32,45 @@ def added(e, top):
         if a in ADD: out[ADD[a]] = short([int(wp.at(e, l).get(f'value_{n}') or 0) for l in range(top + 1)])
     return out
 
+SHELL = {1: '포탄', 2: '폭탄', 3: '어뢰', 5: '범위 공격'}   # 탄 종류 번호
+def barrage_of(r, sk, names, d, text):
+    """탄 묶음을 같은 것끼리 합침. 관통·폭발로 여럿이 맞는 것은 세지 않음"""
+    n = {}
+    for f in r['fire']:
+        if f[3]: return None   # 다른 스탯을 빌려 쓰는 탄막: 지금은 없음
+        w = wp.full(wp.W, f[0])
+        if w['attack_attribute'] not in (1, 2, 4): return None   # 이404: 함재기를 띄움
+        for w, q, _, c in bg.shells(f):
+            at = w['attack_attribute']; nm = SHELL[q['type']]
+            if (nm == '포탄' and at == 2) or (nm == '어뢰' and at == 1) or nm == '범위 공격': nm = '특수탄' if nm == '포탄' else nm
+            key = (nm, w['damage'], w['corrected'], at, w['attack_attribute_ratio'], tuple(round(m * 100) for m in q['damage_type']))
+            n[key] = n.get(key, 0) + c * f[1]
+    rows = [[k[0], round(c, 2), *k[1:5], list(k[5])] for k, c in n.items()]
+    m = re.search(r'(\d+) ?회', text)
+    out = {'c': 0 if r['sub'] else r['count'] or 0, 'w': rows}
+    if m and out['c'] and int(m.group(1)) != out['c']: out['x'] = int(m.group(1))
+    return out
+
 def ships():
     s = importlib.util.spec_from_file_location('detail', os.path.join(HERE, '04_build_detail.py')); d = importlib.util.module_from_spec(s); s.loader.exec_module(d)
-    tp, kr, en = (d.fetch(n) for n in ['kr_template.json', 'kr_stats.json', 'en_stats.json'])
+    tp, kr, en, sk, names = (d.fetch(n) for n in ['kr_template.json', 'kr_stats.json', 'en_stats.json', 'kr_skills.json', 'kr_name_code.json'])
     best, by_en, by_ko = d.game_groups(tp, kr, en)
-    out = {}
+    out, no = {}, []
     for x in d.load('data', 'ships.json'):
-        i = best[next(iter(d.match_group(x, tp, best, by_en, by_ko)))]; q = kr[i]
-        out[x['id']] = {'s': [[q['attrs'][n], q['attrs_growth'][n], q['attrs_growth_extra'][n]] for n in (1, 2, 4, 5, 7, 10)],
-                        'm': [[tp[i][f'equip_{n + 1}'], q['base_list'][n], round(q['equipment_proficiency'][n] * 100)] for n in range(3)]}
+        i = best[next(iter(d.match_group(x, tp, best, by_en, by_ko)))]
+        y = out[x['id']] = ss.build(i, tp, kr)
+        bs = [b for b in tp[i]['buff_list_display'] if str(b) in sk]
+        for b in bs:
+            n = d.clean(sk[str(b)]['name'], names)
+            if not (re.search('전탄 ?발사|특수 ?탄막|전용 ?탄막', n) or (x['en'].endswith('META') and b == bs[-1])): continue
+            r = bg.resolve(b)
+            if not r['fire']: continue   # META 전함·항모: 전탄 발사가 아님
+            z = barrage_of(r, sk, names, d, d.clean(d.skill_text(sk[str(b)]), names))
+            if z:
+                cl = bg.resolve(b, 'CL')['count']   # 경순 주포를 끼면 발동 횟수가 줄어드는 함선
+                y['b'] = {'name': n, **z, **({'cl': cl} if cl and cl != r['count'] else {})}
+            else: no.append(x['ko'])
+    print('전탄 발사', sum('b' in y for y in out.values()), '· 계산 못 함', no, '· 설명과 횟수가 다름', [(k, y['b']['c'], y['b']['x']) for k, y in out.items() if 'x' in y.get('b', {})])
     return out
 
 def main():

@@ -34,7 +34,7 @@ def find(base_id, image, names=()):
 def full(t, i):
     """강화 단계 항목에는 바뀐 값만 있어서 base를 채워 넣음"""
     v = t.get(str(i))
-    return v and ({**full(t, v['base']), **v} if v.get('base') and str(v['base']) in t else v)
+    return v and ({**full(t, v['base']), **v} if v.get('base') and str(v['base']) in t and str(v['base']) != str(i) else v)   # base가 자기 자신인 항목도 있음
 
 def seconds(reload_max):
     """장전 스탯 0일 때의 간격(초)"""
