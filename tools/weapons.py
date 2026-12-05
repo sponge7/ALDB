@@ -17,7 +17,7 @@ def read(name):
     return lua.read_lua(p)
 E, N = read('equip_data_statistics'), read('weapon_name')
 W = {**read('weapon_property'), **read('weapon_property_2'), **read('weapon_property_3')}   # 신규 장비는 _2, _3에 있음
-B = {**read('bullet_template'), **read('bullet_template_2')}   # 탄: 장갑별 효율·탄속·폭발 범위
+B = {**read('bullet_template'), **read('bullet_template_2'), **read('bullet_template_3')}   # 탄: 장갑별 효율·탄속·폭발 범위
 
 def bullet(weapon):
     q = B[str(weapon['bullet_ID'][0])]
@@ -70,6 +70,12 @@ def loadout(equip_id):
 def intercepts(equip_id):
     """요격 비행대(무장 종류 11)가 있으면 아군 함대 위에서 적기를 막음. 없으면 적 함선 공격만 감"""
     return any((full(W, i) or {}).get('type') == 11 for i in at(equip_id, 0)['weapon_id'])
+
+def torpedo_notes(equip_id):
+    """어뢰 장비의 상세 설명 자동 문구: homing = 가까운 적을 따라가는 유도 어뢰 (탄의 acceleration에 tracker가 있음)"""
+    w = full(W, at(equip_id, 0)['weapon_id'][0])
+    acc = full(B, w['bullet_ID'][0]).get('acceleration')
+    return ['homing'] if isinstance(acc, dict) and 'tracker' in acc else []
 
 def plane_notes(equip_id, kind):
     """장비 창 맨 아래 '상세 설명'의 자동 문구 번호. 문구는 gear-modal.js의 NOTE_TEXT

@@ -340,6 +340,7 @@ def main():
         add('기체 내구', 'PlaneHP', 'PlaneHPMax'); add('기체 속도', 'PlaneSpeed'); 
         # 표기 대미지 → DPS. 요격 여부는 스펙이 아니라 상세 설명에 둠 (충돌 피해 CrashDamage는 표시 안 함)
         note = wp.plane_notes(eid, {'Fighter': 'fighter', 'Torpedo Bomber': 'torpedo'}.get(v['Type'], '')) if known and plane else []
+        if known and v['Type'] in ('Torpedo', 'Submarine Torpedo'): note += wp.torpedo_notes(eid)
         pa = wp.plane_armor_dps(eid) if known and plane else None   # 총평 비교용 함재기 장갑별 DPS
         pr = wp.plane_ratio(eid) if pa else None
         if known and plane: st += wp.plane_rows(eid)
