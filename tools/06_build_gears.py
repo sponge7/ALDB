@@ -165,38 +165,50 @@ def figures(x):
     if '기체 내구' in s: f['h'] = last(s['기체 내구'])
     return f
 
+# 용도: 장갑 상대 DPS가 모두 낮은 장비는 성능 대신 쓰임새만 적음. 추천 설명(ECTL)의 낱말로 찾고, 없으면 수치로 짐작
+USE = [('스킬 발동', '스킬·전탄 발사 발동용'), ('타이밍', '타이밍 조절용'), ('실드', '실드 파괴용'), ('자폭정', '자폭정 처리용'),
+       ('장갑 파괴', '장갑 파괴용'), ('대공 (?:효율|스탯)|대공이 (?:뛰어|높)', '대공 스탯용'), ('과도기', '과도기용')]
+
 def summarize(out, tip):
-    """무장 장비마다 sum = [1줄, 2줄]. 1줄: DPS / 같은 종류 안의 장갑별 DPS 순위 / 한줄평(강점·약점), 2줄: 특정 함선이 쓰면 강해지는 점.
-    강점·약점은 같은 종류에서 상위·하위 4분의 1. 최고 강화 기준"""
+    """무장 장비마다 sum = [1줄, 2줄]. 최고 강화 기준, 같은 종류끼리 비교
+    1줄: 장갑별 상대 DPS('중장갑에 매우 강함' 등) / 그 밖의 강점·약점. 세 장갑 모두 약하면 대신 '용도: …'만
+    2줄: 특정 함선이 쓰면 강해지는 점"""
     groups = {}
     for g, x in out.items():
         if x['type'] in GROUP: groups.setdefault(x['type'], []).append((g, figures(x)))
     for ty, L in groups.items():
-        n = len(L)
-        def rank(key, val, i=None):
+        def pct(key, val, i=None):   # 0에 가까울수록 상위
             vals = [f[key] if i is None else f[key][i] for _, f in L if key in f]
-            return 1 + sum(v > val for v in vals), len(vals)
-        top = lambda r, m: m >= 4 and r <= max(1, round(m * 0.25))
-        low = lambda r, m: m >= 4 and r > m - max(1, round(m * 0.25))
+            return (sum(v > val for v in vals) + 0.5) / len(vals) if len(vals) >= 4 else None
         for g, f in L:
-            x = out[g]; parts, good, bad = [], [], []
-            if 'd' in f:
-                r, m = rank('d', f['d']); parts.append(f"DPS {f['d']:g} ({GROUP[ty]} {m}종 중 {r}위)")
+            x = out[g]; armor, good, bad = {}, [], []
             if 'a' in f:
-                rs = [rank('a', f['a'][k], k) for k in range(3)]
-                parts.append('장갑별 ' + ' · '.join(f'{a[:-2] if a != "중형장갑" else "중형"} {r}위' for a, (r, m) in zip(ARMOR, rs)))
-                for a, (r, m) in zip(ARMOR, rs):
-                    if top(r, m): good.append(a)
-                    elif low(r, m): bad.append(a)
-                if len(good) == 3: good = ['모든 장갑']
-                if len(bad) == 3: bad = ['모든 장갑']
-            for key, yes, no in (('t', '빠른 장전', '느린 장전'), ('r', '긴 사거리', '짧은 사거리'), ('v', '빠른 탄속' if ty not in PLANE_TYPES else '빠른 기체', '느린 탄속' if ty not in PLANE_TYPES else '느린 기체'), ('h', '높은 기체 내구', '낮은 기체 내구')):
-                if key in f:
-                    r, m = rank(key, f[key])
-                    if top(r, m): good.append(yes)
-                    elif low(r, m): bad.append(no)
-            word = ', '.join(p for p in (('강점 ' + '·'.join(good)) if good else '', ('약점 ' + '·'.join(bad)) if bad else '') if p) or '전반적으로 평균'
-            lines = [' / '.join(parts + [word])]
+                for k, a in enumerate(ARMOR):
+                    p = pct('a', f['a'][k], k)
+                    if p is None: continue
+                    armor[a] = '매우 강함' if p <= 0.1 else '상대적으로 강함' if p <= 0.3 else '약함' if p >= 0.75 else ''
+            elif 'd' in f and (p := pct('d', f['d'])) is not None:   # 대공포처럼 장갑이 없는 무장
+                armor['화력'] = '매우 강함' if p <= 0.1 else '상대적으로 강함' if p <= 0.3 else '약함' if p >= 0.75 else ''
+            for key, yes, no in (('t', '장전 빠름', '장전 느림'), ('r', '사거리 김', '사거리 짧음'),
+                                 ('v', '기체 빠름' if ty in PLANE_TYPES else '탄속 빠름', '기체 느림' if ty in PLANE_TYPES else '탄속 느림'), ('h', '기체 튼튼함', '기체 약함')):
+                p = pct(key, f[key]) if key in f else None
+                if p is not None and p <= 0.25: good.append(yes)
+                elif p is not None and p >= 0.75: bad.append(no)
+            all_weak = len(armor) == 3 and all(v == '약함' for v in armor.values())
+            if all_weak:
+                said = ' '.join(tip.get((g, 'm'), []) + tip.get((g, 's'), []))
+                use = [u for w, u in USE if re.search(w, said)][:2]
+                aa = max([int(n) for k, v in x['stats'] if k == '대공' for n in re.findall(r'\d+', v)] or [0])
+                if not use: use = ['적기 요격용'] if 'intercept' in x.get('note', []) else ['대공 스탯용'] if aa >= 25 else ['부포용'] if '부포' in x.get('ko', '') else ['스킬·전탄 발사 발동용'] if '장전 빠름' in good else ['과도기용']
+                first = '용도: ' + ', '.join(use)
+            else:
+                by = {}
+                for a, v in armor.items():
+                    if v: by.setdefault(v, []).append(a)
+                head = ', '.join(f"{'·'.join('모든 장갑' if len(n) == 3 else x for x in ([n[0]] if len(n) == 3 else n))}에 {v}" for v, n in sorted(by.items(), key=lambda z: ['매우 강함', '상대적으로 강함', '약함'].index(z[0])))                        or ('대공 화력 무난함' if '화력' in armor else '모든 장갑에 무난함')
+                head = head.replace('화력에 ', '대공 화력 ')
+                first = ' / '.join([head] + ([', '.join(good + bad)] if good or bad else []))
+            lines = [first]
             bonus = [y for r in ('m', 's') for y in tip.get((g, r), []) if BONUS.search(y)]
             if bonus: lines.append(' '.join(dict.fromkeys(bonus)))
             x['sum'] = lines
