@@ -7,8 +7,8 @@ document.body.append(gd);
 let gearsLoading, backing = null;
 // 상세 설명의 자동 문구. 장비 자료(gears.js)의 note에는 아래 번호만 들어 있음 → 문구는 여기서만 고치면 됨
 const NOTE_TEXT = {
-  intercept: '적 공습 시 요격용 전투기 출격',
-  nointercept: '적 공습 시 요격하지 않음 (적 함선 공격만)',
+  intercept: '적 공습 시 요격용 전투기가 출격합니다.',
+  nointercept: '적 공습 시 요격하지 않고 적 함선 공격만 합니다.',
 };
 const script = (src, name) => window[name] ? Promise.resolve(window[name]) : new Promise((ok,fail)=>{
   const js = document.createElement('script');
