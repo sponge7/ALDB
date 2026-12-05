@@ -105,6 +105,43 @@ def packed(x):
     a, r = divmod(int(x), 1000)
     return f'{a}~{a + r}' if r and a else num(a or r)
 
+# ---------- 상세 설명: 함선 추천 장비의 설명(ECTL 팁, 한국어)을 장비별로 모음 ----------
+NATION_WORDS = re.compile('이글 유니온|로열 네이비|사쿠라 엠파이어|메탈 블러드|이스트 글림|사르데냐 엠파이어|노스 유니온|아이리스 리브레|비시아|템페스타|META')
+BONUS = re.compile(r'(?:가|이) (?:쓰면|장착하면|사용하면) (?:효율|보정)이 \d+% (?:증가|상승)')   # 'OO가 쓰면 효율이 15% 증가' = 장비의 사실
+NAME_FIX = {'기타카제': '키타카제'}   # 번역문 오타
+DUP = {'nointercept': re.compile('패시브 대공')}   # 자동 문구(note)와 같은 말
+def gear_tips(ships, tips, ship_names):
+    """장비 id → 문장 목록. 함선마다 조금씩 다른 설명을 문장 단위로 쪼개서
+    ① 특정 함선 얘기(이 함선·그녀·함선 이름)는 빼고 ② 적게 쓰인 문장은 빼고 ③ 비슷한 문장은 하나만 남김"""
+    count = {}
+    for s in ships:
+        for sl in s['slots']:
+            for i in sl['items']:
+                k = tips.get((i.get('tip') or '').strip())
+                if not k: continue
+                for k in re.split(r'(?<=[.!?])\s+', k):
+                    for a, b in NAME_FIX.items(): k = k.replace(a, b)
+                    if k.strip(): c = count.setdefault(i['gear'], {}); c[k.strip()] = c.get(k.strip(), 0) + 1
+    words = lambda x: set(re.findall(r'[가-힣A-Za-z0-9%·]+', x))
+    out = {}
+    for g, c in count.items():
+        merged = {}   # 진영 이름만 다른 문장은 하나로, 짧은 쪽을 남김
+        for x, n in c.items():
+            k = ' '.join(NATION_WORDS.sub('', x).split())
+            y, m = merged.get(k, (x, 0)); merged[k] = (min(x, y, key=len), m + n)
+        ranked = sorted(merged.values(), key=lambda z: -z[1]); top = ranked[0][1]; keep = []
+        for x, n in ranked:
+            bonus = BONUS.search(x)
+            if not bonus and (re.search(r'이 함선|그녀|이 슬롯|이 주포는|에게 (?:최고|훌륭|좋)', x) or any(s in x for s in ship_names)): continue
+            if not bonus and len(ranked) > 2 and n < max(2, top * 0.1): continue
+            a = words(x)
+            # 비슷한 문장: 낱말이 대부분 겹치면 하나만. 짧은 문장이 긴 문장에 거의 다 들어 있으면 정보가 많은 긴 쪽을 남김
+            same = [n for n, y in enumerate(keep) if len(a & (b := words(y))) / len(a | b) >= 0.6 or len(a & b) / min(len(a), len(b)) >= 0.75]
+            if not same: keep.append(x)
+            elif len(x) > len(keep[same[0]]): keep[same[0]] = x
+        out[g] = keep[:5]
+    return out
+
 def main():
     gears = d.load('tools', 'source', 'gears.json')
     ko = {**d.gear_names_ko(), **d.official_names(gears)}
@@ -122,6 +159,9 @@ def main():
         return k and {'name': d.clean(k['name'], names), 'desc': d.clean(d.skill_text(k), names)}
 
     out, odd, no_get = {}, set(), []
+    tips_ko = {k.strip(): v for k, v in d.load('tools', 'source', 'tr_tips.json').items()}
+    ships = d.load('tools', 'source', 'ships.json')
+    tip = gear_tips(ships, tips_ko, {s['ko'] for s in d.load('data', 'ships.json') if len(s['ko']) > 1} | set(NAME_FIX.values()))
     for g, v in gears.items():
         aug = v['Type'] == 'Augment Module'
         fmt = packed if aug else num
@@ -185,7 +225,7 @@ def main():
         for k, t in (('Type', TYPE), ('Nationality', NATION)):
             if v[k] not in t: odd.add((k, v[k]))
         out[g] = {**({'ko': ko[g]} if g in ko else {}), 'en': v['Name'], 'type': TYPE.get(v['Type'], v['Type']), 'nation': NATION.get(v['Nationality'], v['Nationality']), 'star': v['Stars'],
-                  'lv': wp.levels(eid)[0] or 10 if known else 10, 'stats': st, **({'note': note} if note else {}), 'fx': fx, 'get': get}
+                  'lv': wp.levels(eid)[0] or 10 if known else 10, 'stats': st, **({'note': note} if note else {}), **({'tip': t} if (t := [x for x in tip.get(g, []) if not any(DUP[n].search(x) for n in note if n in DUP)]) else {}), 'fx': fx, 'get': get}
 
     p = os.path.join(d.ROOT, 'tools', 'source', 'new_gears.json')   # 07_new_gears.py 결과
     if os.path.exists(p): out.update({x['id']: {'ko': x['ko'], 'new': 1, **x['info']} for x in json.load(open(p, encoding='utf-8'))})

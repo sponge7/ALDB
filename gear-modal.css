@@ -23,3 +23,5 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .gd-note p{margin:0 0 6px;font-size:13.5px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 .gd-note b{margin-right:8px;font-weight:600;color:var(--sub)}
 .gd-note .own{min-height:40px;font-size:13.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.gd-note ul{margin:0 0 6px;padding-left:18px;font-size:13.5px;line-height:1.6;word-break:keep-all}
+.gd-note .own:empty{display:none}
