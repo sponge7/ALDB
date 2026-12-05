@@ -331,6 +331,11 @@ def main():
             elif k == '장갑별 효율' and '%' in val: x.setdefault('m', []).append('/'.join(re.findall(r'장갑 ([\d.]+)%', val)))
         x['star'] = int(x['star'])
     summarize(out, tip)
+    # 3성 이하(파란 장비 등)는 어느 함선 추천에도 없으면 상세 설명을 통째로 뺌
+    used = {i['gear'] for s in ships for sl in s['slots'] for i in sl['items']}
+    for g, x in out.items():
+        if x['star'] <= 3 and g not in used:
+            for k in ('sum', 'note', 'tip', 'alt', 'tr'): x.pop(k, None)
     txt = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
     open(os.path.join(d.ROOT, 'data', 'gears.js'), 'w', encoding='utf-8').write('window.GEARS=' + txt + ';')
     print(f'장비 {len(out)} · {len(txt.encode()) // 1024}KB · 스펙 없음 {sum(not x["stats"] for x in out.values())} · 효과 있음 {sum(bool(x["fx"]) for x in out.values())}')

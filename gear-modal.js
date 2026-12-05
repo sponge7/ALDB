@@ -48,6 +48,9 @@ async function openGear(id, slot){
   // 직접 쓴 글은 태그로 해석하지 않고 글자 그대로 넣음
   const box = gd.querySelector('.gd-note .own');
   if(box) box.textContent = own;
+  // 쓸 내용이 없으면 상자째 숨김 (안 쓰이는 낮은 등급 장비 등)
+  const note = gd.querySelector('.gd-note');
+  if(note && !note.querySelector('p,li') && !own) note.remove();
   gd.showModal();
   gd.scrollTop = 0;
   // 폰의 뒤로 가기로 페이지를 떠나지 않고 창만 닫히게 함
