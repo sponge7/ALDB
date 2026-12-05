@@ -169,7 +169,30 @@ def figures(x):
 USE = [('스킬 발동', '스킬·전탄 발사 발동용'), ('타이밍', '타이밍 조절용'), ('실드', '실드 파괴용'), ('자폭정', '자폭정 처리용'),
        ('장갑 파괴', '장갑 파괴용'), ('대공 (?:효율|스탯)|대공이 (?:뛰어|높)', '대공 스탯용'), ('과도기', '과도기용')]
 
-def summarize(out, tip):
+STAT_OF = {'구축 주포': '포격', '경순 주포': '포격', '중순 주포': '포격', '대순 주포': '포격', '전함 주포': '포격', '어뢰': '뇌장', '잠수함 어뢰': '뇌장',
+           '대공포': '대공', '전투기': '항공', '폭격기': '항공', '뇌격기': '항공', '수상기': '항공'}
+SLOT_KIND = {'구축 주포': 1, '경순 주포': 2, '중순 주포': 3, '대순 주포': 11, '전함 주포': 4, '어뢰': 5, '잠수함 어뢰': 13, '대공포': 6,
+             '전투기': 7, '뇌격기': 8, '폭격기': 9, '수상기': 12}
+
+def typical_stats(d):
+    """종류별 '보통 함선'의 공격 스탯: 그 장비를 끼는 함선들의 중앙값 (125레벨, 강화·개조·개발 최대, 호감도 사랑 +6%).
+    함포는 1번 칸(주포)에 끼는 함선만 봄. 부포로 끼는 전함 등이 섞이면 너무 높아짐"""
+    import statistics, shipstat
+    tp, kr, en = (d.fetch(n) for n in ['kr_template.json', 'kr_stats.json', 'en_stats.json'])
+    best, by_en, by_ko = d.game_groups(tp, kr, en)
+    vals = {}
+    for s in d.load('data', 'ships.json'):
+        i = best[next(iter(d.match_group(s, tp, best, by_en, by_ko)))]; x = shipstat.build(i, tp, kr)
+        g, add = (x['r']['s'], x['r']['a']) if 'r' in x else (x['s'], [0] * 6)
+        v = lambda n: (g[n][0] + g[n][1] * .124 + g[n][2] * .025 + x['e'][n]) * 1.06 + add[n]
+        q = kr[i]; aa = (q['attrs'][3] + q['attrs_growth'][3] * .124 + q['attrs_growth_extra'][3] * .025) * 1.06
+        stat = {'포격': v(0), '뇌장': v(1), '항공': v(2), '대공': aa}
+        for n, m in enumerate(shipstat.final_mount(x)):
+            for ty, k in SLOT_KIND.items():
+                if k in m[0] and (n == 0 or STAT_OF[ty] != '포격'): vals.setdefault(ty, []).append(stat[STAT_OF[ty]])
+    return {ty: round(statistics.median(v)) for ty, v in vals.items() if v}
+
+def summarize(out, tip, typical):
     """무장 장비마다 sum = [1줄, 2줄]. 최고 강화 기준, 같은 종류끼리 비교
     1줄: 장갑별 상대 DPS('중장갑에 매우 강함' 등) / 그 밖의 강점·약점. 세 장갑 모두 약하면 대신 '용도: …'만
     2줄: 특정 함선이 쓰면 강해지는 점"""
@@ -177,6 +200,13 @@ def summarize(out, tip):
     for g, x in out.items():
         if x['type'] in GROUP: groups.setdefault(x['type'], []).append((g, figures(x)))
     for ty, L in groups.items():
+        # 장비가 주는 공격 스탯까지 넣은 DPS로 비교: 보통 함선 스탯 + 장비 스탯(+10강)
+        base = typical.get(ty, 0)
+        for g, f in L:
+            x = out[g]; gs = [int(n) for k, v in x['stats'] if k == STAT_OF[ty] for n in re.findall(r'\d+', v)]
+            mult = 1 + (base + (gs[-1] if gs else 0)) * (x.get('_pr') or 100) / 10000
+            if 'a' in f: f['a'] = [v * mult for v in f['a']]
+            if 'd' in f: f['d'] = f['d'] * mult
         def pct(key, val, i=None):   # 0에 가까울수록 상위
             vals = [f[key] if i is None else f[key][i] for _, f in L if key in f]
             return (sum(v > val for v in vals) + 0.5) / len(vals) if len(vals) >= 4 else None
@@ -194,6 +224,7 @@ def summarize(out, tip):
                 p = pct(key, f[key]) if key in f else None
                 if p is not None and p <= 0.25: good.append(yes)
                 elif p is not None and p >= 0.75: bad.append(no)
+            versus = f'다른 {GROUP[ty]} 대비 '
             all_weak = len(armor) == 3 and all(v == '약함' for v in armor.values())
             if all_weak:
                 said = ' '.join(tip.get((g, 'm'), []) + tip.get((g, 's'), []))
@@ -207,13 +238,13 @@ def summarize(out, tip):
                     if v: by.setdefault(v, []).append(a)
                 head = ', '.join(f"{'·'.join('모든 장갑' if len(n) == 3 else x for x in ([n[0]] if len(n) == 3 else n))}에 {v}" for v, n in sorted(by.items(), key=lambda z: ['매우 강함', '상대적으로 강함', '약함'].index(z[0])))                        or ('대공 화력 무난함' if '화력' in armor else '모든 장갑에 무난함')
                 head = head.replace('화력에 ', '대공 화력 ')
-                first = ' / '.join([head] + ([', '.join(good + bad)] if good or bad else []))
+                first = versus + ' / '.join([head] + ([', '.join(good + bad)] if good or bad else []))
             lines = [first]
             bonus = [y for r in ('m', 's') for y in tip.get((g, r), []) if BONUS.search(y)]
             if bonus: lines.append(' '.join(dict.fromkeys(bonus)))
             x['sum'] = lines
             for k in ('tip', 'alt', 'tr'): x.pop(k, None)   # 무장 장비는 총평이 대신함
-    for x in out.values(): x.pop('_pa', None)
+    for x in out.values(): x.pop('_pa', None); x.pop('_pr', None)
 
 def tips_of(g, tip, use, note):
     """장비 창용: tip = 주로 쓰는 용도의 설명, alt = 다른 용도({'m' 또는 's': 설명}), tr = tip의 용도.
@@ -289,6 +320,7 @@ def main():
         # 표기 대미지 → DPS. 요격 여부는 스펙이 아니라 상세 설명에 둠 (충돌 피해 CrashDamage는 표시 안 함)
         note = wp.plane_notes(eid, 'fighter' if v['Type'] == 'Fighter' else '') if known and plane else []
         pa = wp.plane_armor_dps(eid) if known and plane else None   # 총평 비교용 함재기 장갑별 DPS
+        pr = wp.plane_ratio(eid) if pa else None
         if known and plane: st += wp.plane_rows(eid)
         elif known and val('Damage'):
             st += wp.gun_rows(eid, float(val('VolleyTime') or 0), mods)
@@ -315,7 +347,7 @@ def main():
         for k, t in (('Type', TYPE), ('Nationality', NATION)):
             if v[k] not in t: odd.add((k, v[k]))
         out[g] = {**({'ko': ko[g]} if g in ko else {}), 'en': v['Name'], 'type': TYPE.get(v['Type'], v['Type']), 'nation': NATION.get(v['Nationality'], v['Nationality']), 'star': v['Stars'],
-                  'lv': wp.levels(eid)[0] or 10 if known else 10, 'stats': st, **({'note': note} if note else {}), **tips_of(g, tip, use, note), **({'_pa': pa} if pa else {}), 'fx': fx, 'get': get}
+                  'lv': wp.levels(eid)[0] or 10 if known else 10, 'stats': st, **({'note': note} if note else {}), **tips_of(g, tip, use, note), **({'_pa': pa, '_pr': pr} if pa else {}), 'fx': fx, 'get': get}
 
     p = os.path.join(d.ROOT, 'tools', 'source', 'new_gears.json')   # 07_new_gears.py 결과
     if os.path.exists(p): out.update({x['id']: {'ko': x['ko'], 'new': 1, **x['info']} for x in json.load(open(p, encoding='utf-8'))})
@@ -323,14 +355,14 @@ def main():
     for g, x in out.items():   # 신규 장비(07)의 함재기 장갑별 DPS
         if g.startswith('new_') and x['type'] in PLANE_TYPES:
             ic = g[4:]; e = ic if int(ic) in NEW_DEX else next((k for k, q in wp.E.items() if str(q.get('icon')) == ic and not q.get('base')), None)
-            if e and (pa := wp.plane_armor_dps(e)): x['_pa'] = pa
+            if e and (pa := wp.plane_armor_dps(e)): x['_pa'] = pa; x['_pr'] = wp.plane_ratio(e)
     for x in out.values():
         for k, val in x['stats']:
             if k == '표기 DPS': x['d'] = float(re.findall(r'강 ([\d.]+)', val)[-1])
             elif k.startswith('장갑별 DPS'): x['a'] = [float(n) for n in re.findall(r'장갑 ([\d.]+)', val)]
             elif k == '장갑별 효율' and '%' in val: x.setdefault('m', []).append('/'.join(re.findall(r'장갑 ([\d.]+)%', val)))
         x['star'] = int(x['star'])
-    summarize(out, tip)
+    summarize(out, tip, typical_stats(d))
     # 3성 이하(파란 장비 등)는 어느 함선 추천에도 없으면 상세 설명을 통째로 뺌
     used = {i['gear'] for s in ships for sl in s['slots'] for i in sl['items']}
     for g, x in out.items():

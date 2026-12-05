@@ -85,6 +85,11 @@ def plane_armor_dps(equip_id):
     sec = seconds(full(W, at(equip_id, top)['weapon_id'][0])['reload_max'])
     return [round(sum(x['dmg'][2] * x['n'] * x['coef'][2] / 100 * bullet(full(W, x['id']))['mods'][k] / 100 for x in drop) / sec, 1) for k in range(3)]
 
+def plane_ratio(equip_id):
+    """투하 무장이 항공 스탯을 받는 비율(%). 폭격기는 보통 80"""
+    r = [full(W, x['id'])['attack_attribute_ratio'] for x in loadout(equip_id) if not x['gun']]
+    return sum(r) / len(r) if r else 100
+
 def plane_rows(equip_id):
     """장비 창에 넣을 줄들"""
     lo, (mid, top) = loadout(equip_id), levels(equip_id)
