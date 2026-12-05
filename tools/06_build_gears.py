@@ -143,6 +143,66 @@ def gear_tips(ships, tips, ship_names, guns):
         out[g] = keep[:5]
     return out
 
+# ---------- 총평: 같은 종류 장비끼리 비교한 두 줄 ----------
+PLANE_TYPES = ('전투기', '폭격기', '뇌격기', '수상기')
+GROUP = {'구축 주포': '구축포', '경순 주포': '경순포', '중순 주포': '중순포', '대순 주포': '대순포', '전함 주포': '전함포',
+         '어뢰': '어뢰', '잠수함 어뢰': '잠수함 어뢰', '대공포': '대공포', '전투기': '전투기', '폭격기': '폭격기', '뇌격기': '뇌격기', '수상기': '수상기'}
+NEW_DEX = [int(n) for n in re.findall(r'\d+', re.search(r'^DEX = \[(.*?)\]', open(os.path.join(HERE, '07_new_gears.py'), encoding='utf-8').read(), re.M).group(1))]
+ARMOR = ('경장갑', '중형장갑', '중장갑')
+
+def figures(x):
+    """비교용 숫자 (값이 클수록 좋게 맞춤): d DPS, a 장갑별 DPS, t 간격(음수), r 사거리, v 탄속·기체 속도, h 기체 내구"""
+    s = dict(x['stats']); f = {}
+    last = lambda v: float(re.findall(r'[\d.]+', v)[-1])
+    if 'd' in x: f['d'] = x['d']
+    a = x.get('a') or x.get('_pa')
+    if a: f['a'] = a
+    for k in ('발사 간격', '출격 간격'):
+        if k in s: f['t'] = -last(s[k])
+    if '사거리' in s: f['r'] = last(s['사거리'])
+    if '탄속' in s: f['v'] = last(s['탄속'])
+    if '기체 속도' in s: f['v'] = last(s['기체 속도'])
+    if '기체 내구' in s: f['h'] = last(s['기체 내구'])
+    return f
+
+def summarize(out, tip):
+    """무장 장비마다 sum = [1줄, 2줄]. 1줄: DPS / 같은 종류 안의 장갑별 DPS 순위 / 한줄평(강점·약점), 2줄: 특정 함선이 쓰면 강해지는 점.
+    강점·약점은 같은 종류에서 상위·하위 4분의 1. 최고 강화 기준"""
+    groups = {}
+    for g, x in out.items():
+        if x['type'] in GROUP: groups.setdefault(x['type'], []).append((g, figures(x)))
+    for ty, L in groups.items():
+        n = len(L)
+        def rank(key, val, i=None):
+            vals = [f[key] if i is None else f[key][i] for _, f in L if key in f]
+            return 1 + sum(v > val for v in vals), len(vals)
+        top = lambda r, m: m >= 4 and r <= max(1, round(m * 0.25))
+        low = lambda r, m: m >= 4 and r > m - max(1, round(m * 0.25))
+        for g, f in L:
+            x = out[g]; parts, good, bad = [], [], []
+            if 'd' in f:
+                r, m = rank('d', f['d']); parts.append(f"DPS {f['d']:g} ({GROUP[ty]} {m}종 중 {r}위)")
+            if 'a' in f:
+                rs = [rank('a', f['a'][k], k) for k in range(3)]
+                parts.append('장갑별 ' + ' · '.join(f'{a[:-2] if a != "중형장갑" else "중형"} {r}위' for a, (r, m) in zip(ARMOR, rs)))
+                for a, (r, m) in zip(ARMOR, rs):
+                    if top(r, m): good.append(a)
+                    elif low(r, m): bad.append(a)
+                if len(good) == 3: good = ['모든 장갑']
+                if len(bad) == 3: bad = ['모든 장갑']
+            for key, yes, no in (('t', '빠른 장전', '느린 장전'), ('r', '긴 사거리', '짧은 사거리'), ('v', '빠른 탄속' if ty not in PLANE_TYPES else '빠른 기체', '느린 탄속' if ty not in PLANE_TYPES else '느린 기체'), ('h', '높은 기체 내구', '낮은 기체 내구')):
+                if key in f:
+                    r, m = rank(key, f[key])
+                    if top(r, m): good.append(yes)
+                    elif low(r, m): bad.append(no)
+            word = ', '.join(p for p in (('강점 ' + '·'.join(good)) if good else '', ('약점 ' + '·'.join(bad)) if bad else '') if p) or '전반적으로 평균'
+            lines = [' / '.join(parts + [word])]
+            bonus = [y for r in ('m', 's') for y in tip.get((g, r), []) if BONUS.search(y)]
+            if bonus: lines.append(' '.join(dict.fromkeys(bonus)))
+            x['sum'] = lines
+            for k in ('tip', 'alt', 'tr'): x.pop(k, None)   # 무장 장비는 총평이 대신함
+    for x in out.values(): x.pop('_pa', None)
+
 def tips_of(g, tip, use, note):
     """장비 창용: tip = 주로 쓰는 용도의 설명, alt = 다른 용도({'m' 또는 's': 설명}), tr = tip의 용도.
     주포·부포 설명이 한 창에 섞이지 않게 나눔. 함선 페이지에서는 그 칸에 맞는 쪽을 보여 줌"""
@@ -216,6 +276,7 @@ def main():
         add('기체 내구', 'PlaneHP', 'PlaneHPMax'); add('기체 속도', 'PlaneSpeed'); 
         # 표기 대미지 → DPS. 요격 여부는 스펙이 아니라 상세 설명에 둠 (충돌 피해 CrashDamage는 표시 안 함)
         note = wp.plane_notes(eid, 'fighter' if v['Type'] == 'Fighter' else '') if known and plane else []
+        pa = wp.plane_armor_dps(eid) if known and plane else None   # 총평 비교용 함재기 장갑별 DPS
         if known and plane: st += wp.plane_rows(eid)
         elif known and val('Damage'):
             st += wp.gun_rows(eid, float(val('VolleyTime') or 0), mods)
@@ -242,17 +303,22 @@ def main():
         for k, t in (('Type', TYPE), ('Nationality', NATION)):
             if v[k] not in t: odd.add((k, v[k]))
         out[g] = {**({'ko': ko[g]} if g in ko else {}), 'en': v['Name'], 'type': TYPE.get(v['Type'], v['Type']), 'nation': NATION.get(v['Nationality'], v['Nationality']), 'star': v['Stars'],
-                  'lv': wp.levels(eid)[0] or 10 if known else 10, 'stats': st, **({'note': note} if note else {}), **tips_of(g, tip, use, note), 'fx': fx, 'get': get}
+                  'lv': wp.levels(eid)[0] or 10 if known else 10, 'stats': st, **({'note': note} if note else {}), **tips_of(g, tip, use, note), **({'_pa': pa} if pa else {}), 'fx': fx, 'get': get}
 
     p = os.path.join(d.ROOT, 'tools', 'source', 'new_gears.json')   # 07_new_gears.py 결과
     if os.path.exists(p): out.update({x['id']: {'ko': x['ko'], 'new': 1, **x['info']} for x in json.load(open(p, encoding='utf-8'))})
     # 장비도감 목록·정렬용: d = 최고 강화 DPS, a = 장갑별 DPS [경, 중형, 중], m = 장갑별 효율 글
+    for g, x in out.items():   # 신규 장비(07)의 함재기 장갑별 DPS
+        if g.startswith('new_') and x['type'] in PLANE_TYPES:
+            ic = g[4:]; e = ic if int(ic) in NEW_DEX else next((k for k, q in wp.E.items() if str(q.get('icon')) == ic and not q.get('base')), None)
+            if e and (pa := wp.plane_armor_dps(e)): x['_pa'] = pa
     for x in out.values():
         for k, val in x['stats']:
             if k == '표기 DPS': x['d'] = float(re.findall(r'강 ([\d.]+)', val)[-1])
             elif k.startswith('장갑별 DPS'): x['a'] = [float(n) for n in re.findall(r'장갑 ([\d.]+)', val)]
             elif k == '장갑별 효율' and '%' in val: x.setdefault('m', []).append('/'.join(re.findall(r'장갑 ([\d.]+)%', val)))
         x['star'] = int(x['star'])
+    summarize(out, tip)
     txt = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
     open(os.path.join(d.ROOT, 'data', 'gears.js'), 'w', encoding='utf-8').write('window.GEARS=' + txt + ';')
     print(f'장비 {len(out)} · {len(txt.encode()) // 1024}KB · 스펙 없음 {sum(not x["stats"] for x in out.values())} · 효과 있음 {sum(bool(x["fx"]) for x in out.values())}')

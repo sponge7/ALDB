@@ -77,6 +77,14 @@ def plane_notes(equip_id, kind):
     if intercepts(equip_id): return ['intercept']
     return ['nointercept'] if kind == 'fighter' else []
 
+def plane_armor_dps(equip_id):
+    """함재기 1기의 장갑별 표기 DPS (최고 강화). 무장마다 장갑 효율이 달라서 따로 곱해 더함"""
+    lo, (_, top) = loadout(equip_id), levels(equip_id)
+    drop = [x for x in lo if not x['gun']]
+    if not drop or not all(x['n'] for x in drop): return None
+    sec = seconds(full(W, at(equip_id, top)['weapon_id'][0])['reload_max'])
+    return [round(sum(x['dmg'][2] * x['n'] * x['coef'][2] / 100 * bullet(full(W, x['id']))['mods'][k] / 100 for x in drop) / sec, 1) for k in range(3)]
+
 def plane_rows(equip_id):
     """장비 창에 넣을 줄들"""
     lo, (mid, top) = loadout(equip_id), levels(equip_id)

@@ -42,6 +42,7 @@ async function openGear(id, slot){
     ${g.stats.some(([k])=>k==='표기 DPS') ? '<p class="none">표기 DPS = 총 대미지 × 보정 ÷ 간격. 전부 명중한다고 보고, 함선 스탯·스킬은 넣지 않은 비교용 숫자입니다.</p>' : ''}
     ${g.fx.length ? `<h3>장비 효과</h3>${g.fx.map(f=>`<p class="fx"><b>${f.name}</b>\n${f.desc}</p>`).join('')}` : ''}
     <section class="gd-note"><h3>상세 설명</h3>${(g.note||[]).filter(k=>NOTE_TEXT[k]).map(k=>`<p>${NOTE_TEXT[k]}</p>`).join('')}
+      ${(g.sum||[]).map(x=>`<p>${x}</p>`).join('')}
       ${tipsFor(g,slot) ? `<ul>${tipsFor(g,slot).map(x=>`<li>${x}</li>`).join('')}</ul>` : ''}<div class="own"></div></section>`}
   </div>`;
   // 직접 쓴 글은 태그로 해석하지 않고 글자 그대로 넣음
