@@ -71,9 +71,11 @@ def intercepts(equip_id):
     """요격 비행대(무장 종류 11)가 있으면 아군 함대 위에서 적기를 막음. 없으면 적 함선 공격만 감"""
     return any((full(W, i) or {}).get('type') == 11 for i in at(equip_id, 0)['weapon_id'])
 
-def plane_notes(equip_id):
-    """장비 창 맨 아래 '상세 설명'에 넣을 자동 항목"""
-    return [['적기 요격', '함대 위에서 적기를 막아요' if intercepts(equip_id) else '안 해요. 적 함선 공격만 가요']]
+def plane_notes(equip_id, kind):
+    """장비 창 맨 아래 '상세 설명'의 자동 문구 번호. 문구는 gear-modal.js의 NOTE_TEXT
+    intercept = 요격 비행대 있음, nointercept = 전투기인데 요격 비행대 없음"""
+    if intercepts(equip_id): return ['intercept']
+    return ['nointercept'] if kind == 'fighter' else []
 
 def plane_rows(equip_id):
     """장비 창에 넣을 줄들"""

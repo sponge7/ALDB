@@ -5,6 +5,11 @@ gd.id = 'gd'; gd.setAttribute('aria-label','장비 상세');
 document.body.append(gd);
 // 장비 데이터(약 200KB)는 처음 누를 때 한 번만 읽음
 let gearsLoading, backing = null;
+// 상세 설명의 자동 문구. 장비 자료(gears.js)의 note에는 아래 번호만 들어 있음 → 문구는 여기서만 고치면 됨
+const NOTE_TEXT = {
+  intercept: '적 공습 시 요격용 전투기 출격',
+  nointercept: '적 공습 시 요격하지 않음 (적 함선 공격만)',
+};
 const script = (src, name) => window[name] ? Promise.resolve(window[name]) : new Promise((ok,fail)=>{
   const js = document.createElement('script');
   js.src = src;
@@ -31,7 +36,7 @@ async function openGear(id){
     <h3>스펙 <small>강화 전 → +${g.lv}강</small></h3><table>${g.stats.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>
     ${g.stats.some(([k])=>k==='표기 DPS') ? '<p class="none">표기 DPS = 총 대미지 × 보정 ÷ 간격. 전부 명중한다고 보고, 함선 스탯·스킬은 넣지 않은 비교용 숫자입니다.</p>' : ''}
     ${g.fx.length ? `<h3>장비 효과</h3>${g.fx.map(f=>`<p class="fx"><b>${f.name}</b>\n${f.desc}</p>`).join('')}` : ''}
-    <section class="gd-note"><h3>상세 설명</h3>${(g.note||[]).map(([k,v])=>`<p><b>${k}</b>${v}</p>`).join('')}<div class="own"></div></section>`}
+    <section class="gd-note"><h3>상세 설명</h3>${(g.note||[]).filter(k=>NOTE_TEXT[k]).map(k=>`<p>${NOTE_TEXT[k]}</p>`).join('')}<div class="own"></div></section>`}
   </div>`;
   // 직접 쓴 글은 태그로 해석하지 않고 글자 그대로 넣음
   const box = gd.querySelector('.gd-note .own');
