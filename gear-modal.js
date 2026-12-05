@@ -21,7 +21,12 @@ const loadGears = () => gearsLoading ??= script('data/gears.js','GEARS').catch(e
 // 직접 쓴 상세 설명(data/gear_notes.js): 못 읽어도 창은 열림
 let notesLoading;
 const loadNotes = () => notesLoading ??= script('data/gear_notes.js','GEAR_NOTES').catch(()=>({}));
-async function openGear(id){
+// 함선 페이지에서 연 경우 그 칸이 1번(주포)인지 아닌지에 맞는 설명. 장비도감에서는 주로 쓰는 용도
+const tipsFor = (g, slot) => {
+  const want = slot===undefined ? null : slot==='0' ? 'm' : 's';
+  return !want || !g.alt || (g.tr||'m')===want ? g.tip : g.alt[want] || g.tip;
+};
+async function openGear(id, slot){
   let g;
   try{ g = (await loadGears())[id]; }catch{}
   const own = (await loadNotes())?.[id] || '';
@@ -37,7 +42,7 @@ async function openGear(id){
     ${g.stats.some(([k])=>k==='표기 DPS') ? '<p class="none">표기 DPS = 총 대미지 × 보정 ÷ 간격. 전부 명중한다고 보고, 함선 스탯·스킬은 넣지 않은 비교용 숫자입니다.</p>' : ''}
     ${g.fx.length ? `<h3>장비 효과</h3>${g.fx.map(f=>`<p class="fx"><b>${f.name}</b>\n${f.desc}</p>`).join('')}` : ''}
     <section class="gd-note"><h3>상세 설명</h3>${(g.note||[]).filter(k=>NOTE_TEXT[k]).map(k=>`<p>${NOTE_TEXT[k]}</p>`).join('')}
-      ${g.tip ? `<ul>${g.tip.map(x=>`<li>${x}</li>`).join('')}</ul>` : ''}<div class="own"></div></section>`}
+      ${tipsFor(g,slot) ? `<ul>${tipsFor(g,slot).map(x=>`<li>${x}</li>`).join('')}</ul>` : ''}<div class="own"></div></section>`}
   </div>`;
   // 직접 쓴 글은 태그로 해석하지 않고 글자 그대로 넣음
   const box = gd.querySelector('.gd-note .own');
@@ -47,10 +52,10 @@ async function openGear(id){
   // 폰의 뒤로 가기로 페이지를 떠나지 않고 창만 닫히게 함
   history.pushState({gear:1},'');
 }
-document.addEventListener('click',e=>{ const r=e.target.closest('.gear'); if(r) openGear(r.dataset.gear); });
+document.addEventListener('click',e=>{ const r=e.target.closest('.gear'); if(r) openGear(r.dataset.gear, r.dataset.slot); });
 document.addEventListener('keydown',e=>{
   const r=e.target.closest('.gear');
-  if(r && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); openGear(r.dataset.gear); }
+  if(r && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); openGear(r.dataset.gear, r.dataset.slot); }
 });
 gd.addEventListener('click',e=>{ if(e.target===gd || e.target.closest('.gd-close')) gd.close(); });
 // ✕로 닫으면 위에서 넣은 기록을 되돌림. 되돌리기는 바로 끝나지 않아서, 끝날 때까지 새 창을 기다리게 함(backing)

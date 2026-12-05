@@ -91,8 +91,8 @@ const skillHtml = k => `
     ? `<img class="icon" loading="lazy" src="img/skills/${k.icon}.png" alt="${SKILL_TYPE[k.type]||''}">`
     : `<div class="icon k${k.type}">${SKILL_TYPE[k.type]||''}</div>`}<div><b>${k.name}</b>${k.kai?'<span class="kai">개조</span>':''}${isBarrage(k)?'<span class="kai brg">탄막</span>':''}<p>${k.desc}</p>${isBarrage(k)&&/(II|Ⅱ)$/.test(k.name)?`<small>${/Priority|Decisive/.test(s.rarity) ? '마지막 개발 단계에서 I → II로 강화' : '마지막 한계돌파의 "특수 탄막 강화"가 이 스킬 (I → II)'}</small>`:''}</div></div>`;
 const SHOW = 3; // 슬롯마다 처음에 보여줄 장비 수
-const gearHtml = g => `
-  <div class="row gear" role="button" tabindex="0" data-gear="${g.gear}"><img class="icon" loading="lazy" src="img/gears/${encodeURIComponent(g.gear)}.png" alt="">
+const gearHtml = (g, slot) => `
+  <div class="row gear" role="button" tabindex="0" data-gear="${g.gear}" data-slot="${slot}"><img class="icon" loading="lazy" src="img/gears/${encodeURIComponent(g.gear)}.png" alt="">
     <div><b><span class="rank${g.rank==='신규'?' new':''}">${g.rank}</span>${g.ko||g.name}</b>${g.ko?`<small>${g.name}</small>`:''}<p>${g.tip}</p></div></div>`;
 // 1~3번 칸: 무장(기체) 수와 장비 효율. 설비·화물·특수장비 칸은 효율이 의미 없어서 뺌
 function mountText(sl, i){
@@ -104,8 +104,8 @@ function slotHtml(sl, i){
   // 순위 없는 신규 장비는 접지 않고 맨 아래에 따로
   const ranked = sl.items.filter(g=>g.rank!=='신규'), fresh = sl.items.filter(g=>g.rank==='신규');
   const rest = ranked.slice(SHOW);
-  return `<div class="slot"><h3>${sl.type}${mountText(sl,i)}</h3>${ranked.slice(0,SHOW).map(gearHtml).join('') || '<p class="none">추천 없음</p>'}
-    ${rest.length ? `<details><summary>${rest.length}개 더 보기</summary>${rest.map(gearHtml).join('')}</details>` : ''}${fresh.map(gearHtml).join('')}</div>`;
+  return `<div class="slot"><h3>${sl.type}${mountText(sl,i)}</h3>${ranked.slice(0,SHOW).map(g=>gearHtml(g,i)).join('') || '<p class="none">추천 없음</p>'}
+    ${rest.length ? `<details><summary>${rest.length}개 더 보기</summary>${rest.map(g=>gearHtml(g,i)).join('')}</details>` : ''}${fresh.map(g=>gearHtml(g,i)).join('')}</div>`;
 }
 if(s){
   document.title = `${s.ko} - ALDB`;
