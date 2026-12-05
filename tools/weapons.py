@@ -73,9 +73,14 @@ def intercepts(equip_id):
 
 def plane_notes(equip_id, kind):
     """장비 창 맨 아래 '상세 설명'의 자동 문구 번호. 문구는 gear-modal.js의 NOTE_TEXT
-    intercept = 요격 비행대 있음, nointercept = 전투기인데 요격 비행대 없음"""
-    if intercepts(equip_id): return ['intercept']
-    return ['nointercept'] if kind == 'fighter' else []
+    intercept = 요격 비행대 있음, nointercept = 전투기인데 요격 비행대 없음
+    torp_focus = 어뢰를 적에게 조준해 모아 떨굼(집속형), torp_parallel = 앞으로 나란히 떨굼(평행형). 게임의 aim_type 1/0"""
+    out = ['intercept'] if intercepts(equip_id) else ['nointercept'] if kind == 'fighter' else []
+    torps = [full(W, x['id']) for x in loadout(equip_id) if not x['gun']]
+    torps = [w for w in torps if bullet(w)['type'] == 3]   # 탄 종류 3 = 어뢰
+    if torps and kind == 'torpedo':   # 폭격기의 스킵 폭탄도 어뢰처럼 나아가지만 뇌격기만 적음
+        out.append('torp_focus' if any(w.get('aim_type') == 1 for w in torps) else 'torp_parallel')
+    return out
 
 def plane_armor_dps(equip_id):
     """함재기 1기의 장갑별 표기 DPS (최고 강화). 무장마다 장갑 효율이 달라서 따로 곱해 더함"""

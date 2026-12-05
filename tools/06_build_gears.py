@@ -339,7 +339,7 @@ def main():
         add('발사각', 'Angle', None, '°'); add('탄 퍼짐', 'Spread'); add('탄속', 'ProjSpeed'); add('폭발 범위', 'AoE')
         add('기체 내구', 'PlaneHP', 'PlaneHPMax'); add('기체 속도', 'PlaneSpeed'); 
         # 표기 대미지 → DPS. 요격 여부는 스펙이 아니라 상세 설명에 둠 (충돌 피해 CrashDamage는 표시 안 함)
-        note = wp.plane_notes(eid, 'fighter' if v['Type'] == 'Fighter' else '') if known and plane else []
+        note = wp.plane_notes(eid, {'Fighter': 'fighter', 'Torpedo Bomber': 'torpedo'}.get(v['Type'], '')) if known and plane else []
         pa = wp.plane_armor_dps(eid) if known and plane else None   # 총평 비교용 함재기 장갑별 DPS
         pr = wp.plane_ratio(eid) if pa else None
         if known and plane: st += wp.plane_rows(eid)

@@ -9,6 +9,8 @@ let gearsLoading, backing = null;
 const NOTE_TEXT = {
   intercept: '적 공습 시 요격용 전투기가 출격합니다.',
   nointercept: '적 공습 시 요격하지 않고 적 함선 공격만 합니다.',
+  torp_focus: '집속형입니다. 어뢰를 적에게 조준해 한곳으로 모아 떨어뜨립니다.',
+  torp_parallel: '평행형입니다. 어뢰를 앞으로 나란히 떨어뜨려 넓게 퍼집니다.',
 };
 const script = (src, name) => window[name] ? Promise.resolve(window[name]) : new Promise((ok,fail)=>{
   const js = document.createElement('script');
