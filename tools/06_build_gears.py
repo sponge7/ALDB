@@ -319,13 +319,10 @@ def main():
         elif val('Number'): st.append(['발사 수', f"{num(v['Number'])}발"])
         plane = 'Bomber' in v['Type'] or v['Type'] in ('Fighter', 'Seaplane')
         add('출격 간격' if plane else '발사 간격', 'RoF', 'RoFMax', '초')
-        ammo, char = (kind(v[k], t) if val(k) else None for k, t in (('Ammo', AMMO), ('Characteristic', CHAR)))
-        if 'Torpedo' == v['Type'] and ammo == '통상탄': ammo = '일반 어뢰'
-        for label, k, x in (('탄종', 'Ammo', ammo), ('탄도', 'Characteristic', char if char != ammo else None)):
-            if x: st.append([label, x])
-            elif val(k) and not (k == 'Characteristic' and char): odd.add((label, v[k]))
+        ammo_at = len(st)   # 탄종·탄도는 장비 id를 찾은 뒤 게임 데이터로 넣음 (ECTL 표기는 쓰지 않음)
         eid = wp.find(v['BaseID'], v['Image'], [ko.get(g)]) if not aug else None
         known = eid and wp.at(eid, 0).get('weapon_id') and wp.full(wp.W, wp.at(eid, 0)['weapon_id'][0])
+        if known and not plane: st[ammo_at:ammo_at] = wp.ammo_rows(eid)
         if known and val('Coef'): st.append(wp.coef_row(eid))   # ECTL의 CoefMax는 +10강이 아니라 최고 강화 값이라 게임 데이터를 씀
         mods = [v[k] for k in ('ArmorModL', 'ArmorModM', 'ArmorModH')] if val('ArmorModL') else None
         air = v['Type'] in ('AA Gun', 'VT Gun')
@@ -340,7 +337,6 @@ def main():
         add('기체 내구', 'PlaneHP', 'PlaneHPMax'); add('기체 속도', 'PlaneSpeed'); 
         # 표기 대미지 → DPS. 요격 여부는 스펙이 아니라 상세 설명에 둠 (충돌 피해 CrashDamage는 표시 안 함)
         note = wp.plane_notes(eid, {'Fighter': 'fighter', 'Torpedo Bomber': 'torpedo'}.get(v['Type'], '')) if known and plane else []
-        if known and v['Type'] in ('Torpedo', 'Submarine Torpedo'): note += wp.torpedo_notes(eid)
         pa = wp.plane_armor_dps(eid) if known and plane else None   # 총평 비교용 함재기 장갑별 DPS
         pr = wp.plane_ratio(eid) if pa else None
         if known and plane: st += wp.plane_rows(eid)

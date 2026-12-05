@@ -71,6 +71,22 @@ def intercepts(equip_id):
     """요격 비행대(무장 종류 11)가 있으면 아군 함대 위에서 적기를 막음. 없으면 적 함선 공격만 감"""
     return any((full(W, i) or {}).get('type') == 11 for i in at(equip_id, 0)['weapon_id'])
 
+SHELL_AMMO = {1: '통상탄', 2: '철갑탄', 3: '고폭탄', 7: '반철갑탄'}   # 탄의 ammo_type (전투 대미지 계산에 쓰는 값)
+def ammo_rows(equip_id):
+    """스펙 표의 탄종·탄도 (게임 데이터만 사용)
+    함포: 탄종 = 탄의 ammo_type (장비의 ammo가 6이면 삼식탄), 탄도 = 탄 종류 2는 곡사, 무기의 aim_type 1은 조준·0은 정면
+    어뢰: 탄종 = 탄이 적을 따라가면(tracker) 유도 어뢰, 아니면 일반 어뢰. 미사일: 유도
+    대공포·폭뢰 등은 탄종이 의미 없어서 넣지 않음"""
+    e = at(equip_id, 0); w = full(W, e['weapon_id'][0]) or {}
+    if not w.get('bullet_ID'): return []
+    q = full(B, w['bullet_ID'][0]); acc = q.get('acceleration'); homing = isinstance(acc, dict) and 'tracker' in acc
+    if e['type'] in (5, 13): return [['탄종', '유도 어뢰' if homing else '일반 어뢰']]
+    if e['type'] == 20: return [['탄종', '미사일'], ['탄도', '유도' if homing else '직진']]
+    if e['type'] not in (1, 2, 3, 4, 11) and not (e['type'] == 3 and q['type'] in (1, 2)): return []
+    ammo = '삼식탄' if e.get('ammo') == 6 else SHELL_AMMO.get(q['ammo_type'])
+    path = '곡사 (조준한 지점에 떨어짐)' if q['type'] == 2 else '직사 (적을 조준)' if w.get('aim_type') == 1 else '직사 (정면으로 발사)'
+    return [r for r in (['탄종', ammo], ['탄도', path]) if r[1]]
+
 def torpedo_notes(equip_id):
     """어뢰 장비의 상세 설명 자동 문구: homing = 가까운 적을 따라가는 유도 어뢰 (탄의 acceleration에 tracker가 있음)"""
     w = full(W, at(equip_id, 0)['weapon_id'][0])
