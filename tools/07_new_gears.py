@@ -58,7 +58,7 @@ def main():
                   for x in e.get('skill_id') or [] if str(x[0]) in sk]
             gid, ico = f'new_{ic}', e['icon']
             out.append({'id': gid, 'ko': ' '.join(e['name'].split()), 'kind': e['type'], 'ships': sorted(set(e['part_main']) | set(e['part_sub'])),
-                        'get': get, **({'dex': 1} if get is None else {}), 'info': {'type': TYPE[e['type']], 'nation': NATION.get(e['nationality'], '콜라보'), 'star': e['rarity'], 'lv': wp.levels(i)[0] or 10, 'stats': st, 'fx': fx, 'get': [get] if get else []}})
+                        'get': get, **({'dex': 1} if get is None else {}), 'info': {'type': TYPE[e['type']], 'nation': NATION.get(e['nationality'], '콜라보'), 'star': e['rarity'], 'lv': wp.levels(i)[0] or 10, 'stats': st, **({'note': wp.plane_notes(i)} if plane else {}), 'fx': fx, 'get': [get] if get else []}})
             p = os.path.join(d.ROOT, 'img', 'gears', gid + '.png')
             if not os.path.exists(p):
                 data = urllib.request.urlopen(f'{d.FERNANDO}images/equipment/{ico}.png', timeout=60).read()

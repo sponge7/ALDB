@@ -17,3 +17,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .gd th,.gd td{padding:6px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .gd th{width:96px;font-weight:400;color:var(--sub)}
 .gd .fx{margin:0 0 8px;font-size:13.5px;line-height:1.6;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+/* 맨 아래 상세 설명: 함선 평가 칸처럼 상자 하나. 자동 항목 다음에 직접 쓴 글(data/gear_notes.js) */
+.gd-note{margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0e1626}
+.gd-note h3{margin:0 0 8px}
+.gd-note p{margin:0 0 6px;font-size:13.5px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.gd-note b{margin-right:8px;font-weight:600;color:var(--sub)}
+.gd-note .own{min-height:40px;font-size:13.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}

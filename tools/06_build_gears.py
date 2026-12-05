@@ -157,11 +157,12 @@ def main():
         if val('WepRange'): st.append(['사거리', (num(v['WepRangeMin']) + '~' if val('WepRangeMin') else '') + num(v['WepRange'])])
         add('발사각', 'Angle', None, '°'); add('탄 퍼짐', 'Spread'); add('탄속', 'ProjSpeed'); add('폭발 범위', 'AoE')
         add('기체 내구', 'PlaneHP', 'PlaneHPMax'); add('기체 속도', 'PlaneSpeed'); 
-        # 표기 대미지 → DPS. 충돌(CrashDamage)은 무장 딜로 오해하기 쉬워 이름을 바꾸고 맨 아래에 둠
+        # 표기 대미지 → DPS. 요격 여부·충돌(CrashDamage)은 스펙이 아니라 상세 설명에 둠
+        note = wp.plane_notes(eid) if known and plane else []
         if known and plane: st += wp.plane_rows(eid)
         elif known and val('Damage'):
             st += wp.gun_rows(eid, float(val('VolleyTime') or 0), mods)
-        if val('CrashDamage'): st.append(['몸통박치기 피해', f"{num(v['CrashDamage'])} (무장 딜과 별개)"])
+        if val('CrashDamage'): note.append(['몸통박치기 피해', f"{num(v['CrashDamage'])} (무장 대미지와 별개)"])
 
         fx = []
         if aug:
@@ -185,7 +186,7 @@ def main():
         for k, t in (('Type', TYPE), ('Nationality', NATION)):
             if v[k] not in t: odd.add((k, v[k]))
         out[g] = {**({'ko': ko[g]} if g in ko else {}), 'en': v['Name'], 'type': TYPE.get(v['Type'], v['Type']), 'nation': NATION.get(v['Nationality'], v['Nationality']), 'star': v['Stars'],
-                  'lv': wp.levels(eid)[0] or 10 if known else 10, 'stats': st, 'fx': fx, 'get': get}
+                  'lv': wp.levels(eid)[0] or 10 if known else 10, 'stats': st, **({'note': note} if note else {}), 'fx': fx, 'get': get}
 
     p = os.path.join(d.ROOT, 'tools', 'source', 'new_gears.json')   # 07_new_gears.py 결과
     if os.path.exists(p): out.update({x['id']: {'ko': x['ko'], 'new': 1, **x['info']} for x in json.load(open(p, encoding='utf-8'))})

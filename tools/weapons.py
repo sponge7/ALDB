@@ -71,10 +71,14 @@ def intercepts(equip_id):
     """요격 비행대(무장 종류 11)가 있으면 아군 함대 위에서 적기를 막음. 없으면 적 함선 공격만 감"""
     return any((full(W, i) or {}).get('type') == 11 for i in at(equip_id, 0)['weapon_id'])
 
+def plane_notes(equip_id):
+    """장비 창 맨 아래 '상세 설명'에 넣을 자동 항목"""
+    return [['적기 요격', '함대 위에서 적기를 막아요' if intercepts(equip_id) else '안 해요. 적 함선 공격만 가요']]
+
 def plane_rows(equip_id):
     """장비 창에 넣을 줄들"""
     lo, (mid, top) = loadout(equip_id), levels(equip_id)
-    rows = [['적기 요격', '함대 위에서 적기를 막음' if intercepts(equip_id) else '안 함 (적 함선 공격만)']]
+    rows = []
     for x in sorted(lo, key=lambda x: x['gun']):
         a, b, c = x['dmg']
         rows.append(['기총' if x['gun'] else '무장', f"{x['name']}" + (f" ×{x['n']}" if x['n'] else '') + f": {a} → {b}" + (f' (+{top}강 {c})' if c != b else '')])

@@ -5,16 +5,21 @@ gd.id = 'gd'; gd.setAttribute('aria-label','장비 상세');
 document.body.append(gd);
 // 장비 데이터(약 200KB)는 처음 누를 때 한 번만 읽음
 let gearsLoading, backing = null;
-const loadGears = () => window.GEARS ? Promise.resolve(window.GEARS) : gearsLoading ??= new Promise((ok,fail)=>{
+const script = (src, name) => window[name] ? Promise.resolve(window[name]) : new Promise((ok,fail)=>{
   const js = document.createElement('script');
-  js.src = 'data/gears.js';
-  js.onload = ()=>ok(window.GEARS);
-  js.onerror = ()=>{ gearsLoading = null; js.remove(); fail(); };
+  js.src = src;
+  js.onload = ()=>ok(window[name]);
+  js.onerror = ()=>{ js.remove(); fail(); };
   document.body.append(js);
 });
+const loadGears = () => gearsLoading ??= script('data/gears.js','GEARS').catch(e=>{ gearsLoading = null; throw e; });
+// 직접 쓴 상세 설명(data/gear_notes.js): 못 읽어도 창은 열림
+let notesLoading;
+const loadNotes = () => notesLoading ??= script('data/gear_notes.js','GEAR_NOTES').catch(()=>({}));
 async function openGear(id){
   let g;
   try{ g = (await loadGears())[id]; }catch{}
+  const own = (await loadNotes())?.[id] || '';
   await backing;
   if(gd.open) return;
   gd.innerHTML = `<div class="gd">
@@ -25,8 +30,12 @@ async function openGear(id){
     <h3>얻는 방법</h3>${g.get.length ? `<ul>${g.get.map(x=>`<li>${x}</li>`).join('')}</ul>` : '<p class="none">획득처 정보 없음</p>'}
     <h3>스펙 <small>강화 전 → +${g.lv}강</small></h3><table>${g.stats.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>
     ${g.stats.some(([k])=>k==='표기 DPS') ? '<p class="none">표기 DPS = 총 대미지 × 보정 ÷ 간격. 전부 명중한다고 보고, 함선 스탯·스킬은 넣지 않은 비교용 숫자입니다.</p>' : ''}
-    ${g.fx.length ? `<h3>장비 효과</h3>${g.fx.map(f=>`<p class="fx"><b>${f.name}</b>\n${f.desc}</p>`).join('')}` : ''}`}
+    ${g.fx.length ? `<h3>장비 효과</h3>${g.fx.map(f=>`<p class="fx"><b>${f.name}</b>\n${f.desc}</p>`).join('')}` : ''}
+    <section class="gd-note"><h3>상세 설명</h3>${(g.note||[]).map(([k,v])=>`<p><b>${k}</b>${v}</p>`).join('')}<div class="own"></div></section>`}
   </div>`;
+  // 직접 쓴 글은 태그로 해석하지 않고 글자 그대로 넣음
+  const box = gd.querySelector('.gd-note .own');
+  if(box) box.textContent = own;
   gd.showModal();
   gd.scrollTop = 0;
   // 폰의 뒤로 가기로 페이지를 떠나지 않고 창만 닫히게 함
